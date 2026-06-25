@@ -1,0 +1,3079 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پلتفرم هوشمند اختیار معامله ایران — نسخه ۳</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// بررسی لود شدن XLSX — اگر آفلاین باشد پیام می‌دهد
+window.addEventListener('load', function() {
+  if (typeof XLSX === 'undefined') {
+    document.getElementById('xlsxWarning').style.display = 'block';
+  }
+});
+</script>
+<style>
+/* ── TOKENS ─────────────────────────────────── */
+:root{
+  --bg0:#0d1117; --bg1:#161b22; --bg2:#1c2128; --bg3:#21262d;
+  --bdr:#30363d; --bdr2:#21262d;
+  --grn:#3fb950; --red:#f85149; --blu:#58a6ff;
+  --ylw:#d29922; --pur:#bc8cff; --org:#ffa657;
+  --t1:#e6edf3;  --t2:#8b949e;  --t3:#484f58;
+  --gold:#d4a017;
+  --r:8px; --rl:12px;
+}
+[data-theme=light]{
+  --bg0:#f0f2f5; --bg1:#fff; --bg2:#fff; --bg3:#f6f8fa;
+  --bdr:#d0d7de; --bdr2:#e8ecef;
+  --t1:#1f2328; --t2:#656d76; --t3:#afb8c1;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tahoma',sans-serif;background:var(--bg0);color:var(--t1);
+  direction:rtl;font-size:13px;line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+
+/* ── HEADER ──────────────────────────────────── */
+.hdr{
+  background:var(--bg1);border-bottom:1px solid var(--bdr);
+  padding:10px 20px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+  gap:10px;
+}
+.hdr-logo{display:flex;align-items:center;gap:8px}
+.hdr-logo .icon{
+  width:30px;height:30px;border-radius:7px;
+  background:linear-gradient(135deg,#1a3a5c,#0d6efd);
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.hdr-logo h1{
+  font-size:15px;font-weight:700;
+  background:linear-gradient(135deg,var(--blu),var(--pur));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hdr-meta{font-size:11px;color:var(--t3)}
+.hdr-acts{display:flex;gap:6px;align-items:center}
+
+/* ── BUTTONS ─────────────────────────────────── */
+.btn{
+  padding:6px 13px;border-radius:var(--r);border:1px solid var(--bdr);
+  background:var(--bg2);color:var(--t1);cursor:pointer;font-size:12px;
+  font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:5px;
+}
+.btn:hover{background:var(--bg3);border-color:var(--blu)}
+.btn-primary{background:var(--blu);border-color:var(--blu);color:#fff}
+.btn-primary:hover{background:#4493d9;border-color:#4493d9}
+.btn-success{background:var(--grn);border-color:var(--grn);color:#fff}
+.btn-success:hover{background:#2ea043}
+.btn-danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn-danger:hover{background:#da3633}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-icon{padding:5px 7px}
+
+/* ── TABS ────────────────────────────────────── */
+.tabs{
+  background:var(--bg1);border-bottom:1px solid var(--bdr);
+  display:flex;padding:0 20px;gap:2px;overflow-x:auto;
+}
+.tab{
+  padding:9px 15px;border:none;background:none;color:var(--t2);
+  cursor:pointer;font-size:12px;font-family:inherit;
+  border-bottom:2px solid transparent;white-space:nowrap;
+  transition:all .15s;display:flex;align-items:center;gap:5px;
+}
+.tab:hover{color:var(--t1)}
+.tab.active{color:var(--blu);border-bottom-color:var(--blu)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+/* ── LAYOUT ──────────────────────────────────── */
+.main{padding:18px 20px;max-width:1600px;margin:0 auto}
+.card{
+  background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:var(--rl);padding:16px;margin-bottom:14px;
+}
+.card-title{
+  font-size:13px;font-weight:600;margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid var(--bdr2);padding-bottom:9px;
+}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.g2,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* ── STAT CARDS ──────────────────────────────── */
+.stat{
+  background:var(--bg1);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:11px 13px;position:relative;overflow:hidden;
+}
+.stat::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%}
+.stat.grn::before{background:var(--grn)}
+.stat.red::before{background:var(--red)}
+.stat.blu::before{background:var(--blu)}
+.stat.gld::before{background:var(--gold)}
+.stat-lbl{font-size:11px;color:var(--t2);margin-bottom:3px}
+.stat-val{font-size:17px;font-weight:700}
+.stat-sub{font-size:10px;color:var(--t3);margin-top:2px}
+
+/* ── FORM ────────────────────────────────────── */
+.fg{margin-bottom:11px}
+.lbl{font-size:11px;color:var(--t2);margin-bottom:3px;display:block}
+.inp{
+  width:100%;padding:7px 10px;background:var(--bg1);
+  border:1px solid var(--bdr);border-radius:var(--r);
+  color:var(--t1);font-size:12px;font-family:inherit;
+  direction:rtl;transition:border-color .15s;
+}
+.inp:focus{outline:none;border-color:var(--blu)}
+select.inp{cursor:pointer}
+
+/* ── UPLOAD ZONE ─────────────────────────────── */
+.drop{
+  border:2px dashed var(--bdr);border-radius:var(--rl);
+  padding:36px 20px;text-align:center;cursor:pointer;
+  transition:all .2s;background:var(--bg1);
+}
+.drop:hover,.drop.over{border-color:var(--blu);background:rgba(88,166,255,.05)}
+.drop-icon{font-size:40px;margin-bottom:10px}
+.drop-txt{color:var(--t2);font-size:13px}
+.drop-sub{color:var(--t3);font-size:11px;margin-top:5px}
+
+/* ── FILE CHIPS ──────────────────────────────── */
+.chip{
+  background:var(--bg1);border:1px solid var(--bdr);border-radius:6px;
+  padding:7px 11px;display:flex;align-items:center;gap:8px;font-size:12px;
+}
+.chip-name{font-weight:600;flex:1;word-break:break-all}
+.chip-meta{color:var(--t2);font-size:11px;white-space:nowrap}
+.chip-del{cursor:pointer;color:var(--t3);transition:color .15s}
+.chip-del:hover{color:var(--red)}
+
+/* ── PROGRESS ────────────────────────────────── */
+.prog{height:5px;background:var(--bdr);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog-bar{height:100%;background:var(--blu);border-radius:3px;transition:width .3s}
+.prog-txt{font-size:10px;color:var(--t3);margin-top:4px}
+
+/* ── SYMBOL PRICE ─────────────────────────────── */
+.sym-price-row{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg1);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:6px 11px;
+}
+.sym-price-row .sym-name{font-weight:700;min-width:65px}
+.sym-price-row input{
+  width:110px;background:var(--bg2);border:1px solid var(--bdr);
+  border-radius:5px;padding:4px 8px;color:var(--t1);
+  font-family:inherit;font-size:12px;text-align:center;
+}
+.sym-price-row input:focus{outline:none;border-color:var(--blu)}
+.sym-price-row .unit{font-size:11px;color:var(--t3)}
+
+/* ── TABLE ───────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{
+  background:var(--bg1);padding:8px 9px;text-align:right;
+  font-weight:600;color:var(--t2);border-bottom:1px solid var(--bdr);
+  white-space:nowrap;cursor:pointer;user-select:none;
+}
+thead th:hover{color:var(--t1)}
+tbody tr{border-bottom:1px solid var(--bdr2);transition:background .1s}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:7px 9px;vertical-align:middle}
+.no-data{text-align:center;padding:30px;color:var(--t3);font-size:13px}
+
+/* ── TAGS ────────────────────────────────────── */
+.tag{
+  display:inline-block;padding:2px 7px;border-radius:4px;
+  font-size:10px;font-weight:600;
+}
+.tag-call{background:rgba(63,185,80,.15);color:var(--grn)}
+.tag-put{background:rgba(248,81,73,.15);color:var(--red)}
+.tag-bull{background:rgba(63,185,80,.12);color:var(--grn)}
+.tag-bear{background:rgba(248,81,73,.12);color:var(--red)}
+.tag-debit{background:rgba(88,166,255,.12);color:var(--blu)}
+
+/* ── COLORS ──────────────────────────────────── */
+.pos{color:var(--grn);font-weight:600}
+.neg{color:var(--red);font-weight:600}
+.neu{color:var(--blu)}
+
+/* ── SCORE BAR ───────────────────────────────── */
+.sbar{height:4px;background:var(--bdr);border-radius:2px;overflow:hidden;margin-top:3px}
+.sfill{height:100%;border-radius:2px;transition:width .3s}
+
+/* ── EMPTY STATE ─────────────────────────────── */
+.empty{text-align:center;padding:50px 20px;color:var(--t3)}
+.empty .icon{font-size:40px;margin-bottom:10px}
+.empty p{font-size:13px}
+
+/* ── TOAST ───────────────────────────────────── */
+.toast-box{
+  position:fixed;bottom:18px;left:18px;z-index:2000;
+  display:flex;flex-direction:column;gap:7px;
+}
+.toast{
+  background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);
+  padding:9px 14px;font-size:12px;display:flex;align-items:center;gap:7px;
+  min-width:190px;animation:tin .2s ease;
+}
+.toast.ok{border-right:3px solid var(--grn)}
+.toast.err{border-right:3px solid var(--red)}
+.toast.inf{border-right:3px solid var(--blu)}
+@keyframes tin{from{transform:translateX(-16px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tout{to{transform:translateX(-16px);opacity:0}}
+
+/* ── FILTER BAR ──────────────────────────────── */
+.fbar{
+  display:flex;gap:7px;flex-wrap:wrap;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--bdr2);margin-bottom:11px;
+}
+.fbar-label{font-size:11px;color:var(--t3)}
+
+/* ── MODAL ───────────────────────────────────── */
+.modal-bg{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:1000;align-items:center;justify-content:center;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rl);
+  padding:22px;width:90%;max-width:660px;max-height:90vh;overflow-y:auto;
+  position:relative;
+}
+.modal-ttl{font-size:14px;font-weight:700;margin-bottom:14px;
+  padding-bottom:11px;border-bottom:1px solid var(--bdr)}
+.modal-x{
+  position:absolute;top:14px;left:14px;background:none;border:none;
+  color:var(--t2);cursor:pointer;font-size:17px;padding:3px;
+}
+.modal-x:hover{color:var(--red)}
+
+/* ── SECTION HEADER ──────────────────────────── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.sec-ttl{font-size:14px;font-weight:700}
+
+/* ── RANK BADGE ──────────────────────────────── */
+.rank{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:800;
+  background:var(--gold);color:#000;
+}
+.rank.r1{background:var(--gold)}
+.rank.r2{background:#c0c0c0;color:#333}
+.rank.r3{background:#cd7f32;color:#fff}
+
+/* ── V2 ADDITIONS ────────────────────────────── */
+.tag-credit{background:rgba(63,185,80,.12);color:var(--grn)}
+.tag-debit{background:rgba(248,81,73,.12);color:var(--red)}
+.warn-box{
+  background:rgba(210,153,34,.08);border:1px solid rgba(210,153,34,.3);
+  border-radius:var(--r);padding:10px 13px;font-size:11px;color:var(--ylw);
+  margin-top:10px;
+}
+.warn-box summary{cursor:pointer;font-weight:600;list-style:none}
+.warn-box summary::before{content:'⚠️ ';margin-left:4px}
+.warn-item{padding:3px 0;border-bottom:1px solid rgba(210,153,34,.15);color:var(--t2)}
+.warn-item:last-child{border:none}
+/* payoff chart inside modal */
+#payoffCanvas{width:100%;height:180px;display:block;border-radius:var(--r);
+  background:var(--bg1);border:1px solid var(--bdr2);margin-top:10px}
+
+/* ── V3-A ADDITIONS ──────────────────────────── */
+.mode-bar{display:flex;gap:4px;background:var(--bg0);border-radius:var(--r);padding:3px}
+.mode-btn{padding:5px 14px;border-radius:6px;border:none;cursor:pointer;
+  font-size:11px;font-family:inherit;font-weight:600;
+  background:none;color:var(--t2);transition:all .15s}
+.mode-btn.active{background:var(--bg2);color:var(--t1);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mode-btn.buy.active{color:var(--grn)}
+.mode-btn.sell.active{color:var(--red)}
+.mode-btn.combined.active{color:var(--blu)}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.dash-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rl);
+  padding:13px 14px;cursor:pointer;transition:border-color .15s,transform .1s;
+  position:relative;overflow:hidden}
+.dash-card:hover{border-color:var(--blu);transform:translateY(-1px)}
+.dash-card::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%}
+.dash-card.buy::before{background:var(--grn)}
+.dash-card.sell::before{background:var(--red)}
+.dash-card.neutral::before{background:var(--blu)}
+.dash-card.soon::before{background:var(--t3)}
+.dash-card-lbl{font-size:10px;color:var(--t3);margin-bottom:4px;letter-spacing:.4px}
+.dash-card-sym{font-size:15px;font-weight:800;color:var(--t1)}
+.dash-card-val{font-size:11px;color:var(--t2);margin-top:3px}
+.dash-card-score{position:absolute;top:10px;left:10px;font-size:12px;font-weight:800;color:var(--gold)}
+.dash-card.soon .dash-card-sym{color:var(--t3);font-size:12px}
+.wl-chip{display:inline-flex;align-items:center;gap:5px;
+  background:var(--bg1);border:1px solid var(--bdr);
+  border-radius:6px;padding:4px 9px;font-size:12px;font-weight:600}
+.wl-chip .del{cursor:pointer;color:var(--t3);font-size:10px}
+.wl-chip .del:hover{color:var(--red)}
+.rank-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.rank-row label{width:110px;font-size:11px;color:var(--t2);flex-shrink:0}
+.rank-row input[type=range]{flex:1;accent-color:var(--blu)}
+.rank-val{width:36px;text-align:center;font-size:11px;font-weight:700;
+  color:var(--t1);background:var(--bg1);border:1px solid var(--bdr);
+  border-radius:4px;padding:2px 4px}
+.rank-total{font-size:12px;font-weight:700;padding:5px 10px;border-radius:var(--r);
+  display:inline-block;margin-top:4px}
+.rank-total.ok{background:rgba(63,185,80,.15);color:var(--grn)}
+.rank-total.err{background:rgba(248,81,73,.15);color:var(--red)}
+th.sort-asc::after{content:' ▲';font-size:9px;color:var(--blu)}
+th.sort-desc::after{content:' ▼';font-size:9px;color:var(--blu)}
+.tag-vertical{background:rgba(88,166,255,.12);color:var(--blu)}
+.tag-single{background:rgba(188,140,255,.12);color:var(--pur)}
+.hte-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;
+  background:rgba(212,160,23,.15);color:var(--gold);font-weight:600}
+.opp-label{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;
+  background:rgba(63,185,80,.2);color:var(--grn);margin-top:4px}
+.opp-label.rare{background:rgba(212,160,23,.2);color:var(--gold)}
+.opp-label.conviction{background:rgba(88,166,255,.2);color:var(--blu)}
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ═══════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════ -->
+<header class="hdr">
+  <div class="hdr-logo">
+    <div class="icon">📊</div>
+    <h1>پلتفرم هوشمند اختیار معامله ایران</h1>
+  </div>
+  <div class="mode-bar">
+    <button class="mode-btn buy" onclick="setMode('buyer')" id="modeBtn-buyer">📈 خریدار</button>
+    <button class="mode-btn combined active" onclick="setMode('combined')" id="modeBtn-combined">⚡ همه</button>
+    <button class="mode-btn sell" onclick="setMode('seller')" id="modeBtn-seller">📉 فروشنده</button>
+  </div>
+  <span class="hdr-meta" id="hdrMeta">بدون داده</span>
+  <div class="hdr-acts">
+    <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">🌙 تم</button>
+    <button class="btn btn-primary btn-sm" onclick="runScan()">🔍 اسکن کامل</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     NAV TABS
+═══════════════════════════════════════════════ -->
+<nav class="tabs" id="navTabs">
+  <button class="tab active" onclick="goTab('dashboard')" data-tab="dashboard">🏠 داشبورد</button>
+  <button class="tab" onclick="goTab('import')" data-tab="import">📥 ورود داده</button>
+  <button class="tab" onclick="goTab('contracts')" data-tab="contracts">📋 قراردادها</button>
+  <button class="tab" onclick="goTab('results')" data-tab="results">⚡ استراتژی‌ها</button>
+  <button class="tab" onclick="goTab('watchlist')" data-tab="watchlist">⭐ نمادهای مدنظر</button>
+  <button class="tab" onclick="goTab('ranking')" data-tab="ranking">⚙️ رتبه‌بندی</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════ -->
+<main class="main">
+
+<!-- ── TAB: DASHBOARD ─────────────────────────────── -->
+<div class="tab-pane active" id="tab-dashboard">
+
+  <div class="dash-grid" id="dashGrid">
+    <!-- populated by renderDashboard() -->
+    <div style="color:var(--t3);font-size:13px;padding:40px;grid-column:1/-1;text-align:center">
+      برای مشاهده داشبورد ابتدا اسکن کامل را اجرا کنید
+    </div>
+  </div>
+
+  <!-- Summary stats row -->
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat blu"><div class="stat-lbl">کل استراتژی‌ها</div><div class="stat-val" id="sTotalStrats">0</div></div>
+    <div class="stat grn"><div class="stat-lbl">فرصت‌های خریدار</div><div class="stat-val" id="sBuyStrats">0</div></div>
+    <div class="stat red"><div class="stat-lbl">فرصت‌های فروشنده</div><div class="stat-val" id="sSellStrats">0</div></div>
+    <div class="stat gld"><div class="stat-lbl">بهترین امتیاز</div><div class="stat-val" id="sBestScore">—</div></div>
+  </div>
+
+  <!-- Top 5 table on dashboard -->
+  <div class="card">
+    <div class="card-title">🏆 برترین فرصت‌های بازار (پس از اعمال مود و فیلترها)</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>رتبه</th><th>نماد</th><th>استراتژی</th><th>Side</th><th>بازده تا سررسید</th><th>احتمال</th><th>امتیاز</th></tr>
+        </thead>
+        <tbody id="dashTopBody">
+          <tr><td colspan="7" class="no-data">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /tab-dashboard -->
+
+<!-- ── TAB: WATCHLIST ─────────────────────────────── -->
+<div class="tab-pane" id="tab-watchlist">
+  <div class="card">
+    <div class="card-title">⭐ نمادهای مدنظر</div>
+    <div style="display:flex;gap:7px;align-items:center;margin-bottom:10px">
+      <input class="inp" id="wlInput" placeholder="نماد پایه مثال: فملی"
+        style="width:160px" onkeydown="if(event.key==='Enter')addWatchlist()">
+      <button class="btn btn-primary btn-sm" onclick="addWatchlist()">➕ افزودن</button>
+    </div>
+    <div id="wlChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+    <div style="display:flex;gap:7px;align-items:center">
+      <label class="checkbox-label" style="font-size:12px">
+        <input type="checkbox" id="wlOnlyChk" onchange="S.advFilters.watchlistOnly=this.checked;renderResults();renderDashboard()">
+        فقط نمادهای مدنظر را اسکن کن
+      </label>
+      <button class="btn btn-sm" onclick="clearWatchlist()">🗑️ پاک کردن همه</button>
+    </div>
+  </div>
+
+  <!-- Watchlist scan results -->
+  <div class="card">
+    <div class="card-title">📊 فرصت‌های نمادهای مدنظر</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>نماد</th><th>استراتژی</th><th>Side</th><th>بازده تا سررسید</th><th>احتمال</th><th>نقدشوندگی</th><th>امتیاز</th></tr>
+        </thead>
+        <tbody id="wlResultBody">
+          <tr><td colspan="7" class="no-data">نمادی اضافه نشده یا اسکن اجرا نشده</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div><!-- /tab-watchlist -->
+
+<!-- ── TAB: RANKING ENGINE ────────────────────────── -->
+<div class="tab-pane" id="tab-ranking">
+
+  <!-- دکمه انتخاب دسته -->
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-title">⚙️ موتور رتبه‌بندی سفارشی — تنظیم جداگانه برای هر دسته استراتژی
+      <span style="margin-right:auto;font-size:11px;color:var(--t3);font-weight:400">
+        وزن صفر = غیرفعال | جمع وزن‌های فعال باید ۱۰۰ شود
+      </span>
+    </div>
+    <div class="mode-bar" style="width:fit-content">
+      <button class="mode-btn active" id="rcat-btn-VERTICAL"   onclick="setRankCat('VERTICAL')">📊 Vertical</button>
+      <button class="mode-btn"        id="rcat-btn-CALENDAR"   onclick="setRankCat('CALENDAR')">📅 Calendar</button>
+      <button class="mode-btn"        id="rcat-btn-DIAGONAL"   onclick="setRankCat('DIAGONAL')">↗ Diagonal</button>
+    </div>
+  </div>
+
+  <!-- پنل وزن‌ها -->
+  <div class="card">
+    <div class="card-title" id="rankCatTitle">📊 وزن‌های Vertical Spread</div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;margin-top:4px;letter-spacing:.5px">▸ ریسک / بازده</div>
+    <div class="rank-row">
+      <label>بازدهی دوره <span style="color:var(--t3);font-size:10px">(نه سالانه)</span></label>
+      <input type="range" min="0" max="100" id="rw-ret" oninput="onRankSlide('ret',this.value)">
+      <span class="rank-val" id="rv-ret">0</span>
+    </div>
+    <div class="rank-row">
+      <label>نسبت سود به زیان</label>
+      <input type="range" min="0" max="100" id="rw-rr" oninput="onRankSlide('rr',this.value)">
+      <span class="rank-val" id="rv-rr">0</span>
+    </div>
+    <div class="rank-row">
+      <label>سرمایه مورد نیاز <span style="color:var(--t3);font-size:10px">(کمتر بهتر)</span></label>
+      <input type="range" min="0" max="100" id="rw-cap" oninput="onRankSlide('cap',this.value)">
+      <span class="rank-val" id="rv-cap">0</span>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;margin-top:14px;letter-spacing:.5px">▸ احتمال / موقعیت</div>
+    <div class="rank-row">
+      <label>احتمال موفقیت</label>
+      <input type="range" min="0" max="100" id="rw-pop" oninput="onRankSlide('pop',this.value)">
+      <span class="rank-val" id="rv-pop">0</span>
+    </div>
+    <div class="rank-row">
+      <label>فاصله تا سربه‌سر <span style="color:var(--t3);font-size:10px">(٪ از قیمت)</span></label>
+      <input type="range" min="0" max="100" id="rw-be" oninput="onRankSlide('be',this.value)">
+      <span class="rank-val" id="rv-be">0</span>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;margin-top:14px;letter-spacing:.5px">▸ گرینکس (Greeks)</div>
+    <div class="rank-row">
+      <label>Delta</label>
+      <input type="range" min="0" max="100" id="rw-delta" oninput="onRankSlide('delta',this.value)">
+      <span class="rank-val" id="rv-delta">0</span>
+    </div>
+    <div class="rank-row">
+      <label>IV — نوسان‌پذیری ضمنی</label>
+      <input type="range" min="0" max="100" id="rw-iv" oninput="onRankSlide('iv',this.value)">
+      <span class="rank-val" id="rv-iv">0</span>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--t3);margin-bottom:8px;margin-top:14px;letter-spacing:.5px">▸ نقدشوندگی</div>
+    <div class="rank-row">
+      <label>Bid-Ask Spread <span style="color:var(--t3);font-size:10px">(کمتر بهتر)</span></label>
+      <input type="range" min="0" max="100" id="rw-bas" oninput="onRankSlide('bas',this.value)">
+      <span class="rank-val" id="rv-bas">0</span>
+    </div>
+    <div class="rank-row">
+      <label>حجم معاملات</label>
+      <input type="range" min="0" max="100" id="rw-vol" oninput="onRankSlide('vol',this.value)">
+      <span class="rank-val" id="rv-vol">0</span>
+    </div>
+    <div class="rank-row">
+      <label>Open Interest</label>
+      <input type="range" min="0" max="100" id="rw-oi" oninput="onRankSlide('oi',this.value)">
+      <span class="rank-val" id="rv-oi">0</span>
+    </div>
+
+    <div style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="rank-total ok" id="rankTotal">جمع: 0 ✅</span>
+      <button class="btn btn-sm" onclick="normalizeWeights()">نرمال‌سازی خودکار</button>
+      <button class="btn btn-primary btn-sm" onclick="saveWeights()">💾 ذخیره</button>
+      <button class="btn btn-sm" onclick="resetWeightsToZero()">↺ صفر کردن همه</button>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--t3)">
+      💡 المان‌هایی که وزن صفر دارند در امتیازدهی نادیده گرفته می‌شوند.
+      اگر همه وزن‌ها صفر باشند، امتیاز بر اساس بازدهی دوره محاسبه می‌شود.
+    </div>
+  </div>
+
+  <!-- Configurable Strike Gap -->
+  <div class="card">
+    <div class="card-title">📏 حداکثر فاصله استرایک
+      <span style="margin-right:auto;font-size:11px;color:var(--t3);font-weight:400">
+        خالی = بدون محدودیت (همه ترکیب‌ها اسکن می‌شوند)
+      </span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-sm" onclick="setStrikeGap(0.20)">۲۰٪</button>
+      <button class="btn btn-sm" onclick="setStrikeGap(0.30)">۳۰٪</button>
+      <button class="btn btn-sm" onclick="setStrikeGap(0.40)">۴۰٪</button>
+      <button class="btn btn-sm" onclick="setStrikeGap(0.50)">۵۰٪</button>
+      <input class="inp" id="customGapInp" type="number" min="1" max="200" placeholder="سفارشی ٪"
+        style="width:100px" onchange="onCustomGapChange(this.value)">
+      <button class="btn btn-sm" onclick="clearStrikeGap()">↺ بدون محدودیت</button>
+      <span style="font-size:12px;color:var(--t2)">فعلی: <strong id="curGapLbl">بدون محدودیت</strong></span>
+    </div>
+  </div>
+</div><!-- /tab-ranking -->
+
+<!-- ── TAB: IMPORT ──────────────────────────────── -->
+<div class="tab-pane" id="tab-import">
+
+  <!-- XLSX offline warning -->
+  <div id="xlsxWarning" style="display:none;background:rgba(248,81,73,.1);border:1px solid var(--red);
+    border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--red)">
+    ⚠️ کتابخانه اکسل (XLSX) لود نشد — برای بارگذاری فایل اکسل به اینترنت نیاز است تا این کتابخانه دانلود شود.
+    پس از اتصال به اینترنت صفحه را رفرش کنید. <strong>ورود دستی قراردادها بدون اینترنت کار می‌کند.</strong>
+  </div>
+
+  <div class="g2">
+
+    <!-- Excel Upload -->
+    <div class="card">
+      <div class="card-title">📥 بارگذاری فایل اکسل</div>
+
+      <!--
+        ساده‌ترین روش که روی همه مرورگرها کار می‌کند:
+        input داخل label با display:none
+        Android Chrome، iOS Safari، Firefox، Desktop همه این را قبول دارند
+      -->
+      <!-- FIX-MOBILE-V3: input به عنوان overlay روی کل drop zone -->
+      <div class="drop" id="dropZone"
+           ondragover="onDragOver(event)"
+           ondragleave="onDragLeave(event)"
+           ondrop="onDrop(event)"
+           style="position:relative;cursor:pointer">
+        <input type="file" id="fileIn" multiple accept=".xlsx,.xls,.csv"
+               onchange="handleFiles(this.files)"
+               style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2">
+        <div class="drop-icon">📂</div>
+        <div class="drop-txt">لمس کنید یا فایل را اینجا رها کنید</div>
+        <div class="drop-sub">xlsx · xls · csv &nbsp;|&nbsp; چند فایل همزمان</div>
+        <br>
+        <span class="btn btn-primary btn-sm" style="display:inline-flex;pointer-events:none">
+          انتخاب فایل
+        </span>
+      </div>
+      </div>
+
+      <!-- Progress -->
+      <div id="progWrap" style="display:none;margin-top:10px">
+        <div class="prog"><div class="prog-bar" id="progBar" style="width:0%"></div></div>
+        <div class="prog-txt" id="progTxt">در حال پردازش...</div>
+      </div>
+
+      <!-- Loaded file chips -->
+      <div id="chipList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+
+      <!-- Per-file stats -->
+      <div id="fileStats" style="margin-top:10px"></div>
+
+      <!-- V2: Warnings Panel -->
+      <div id="warningsArea" style="margin-top:6px"></div>
+    </div>
+
+    <!-- Manual Entry -->
+    <div class="card">
+      <div class="card-title">✏️ ورود دستی قرارداد</div>
+
+      <div class="g2">
+        <div class="fg">
+          <label class="lbl">نماد پایه *</label>
+          <input class="inp" id="mSym" placeholder="مثال: هرم یا ضهرم یا فملی" autocomplete="off">
+        </div>
+        <div class="fg">
+          <label class="lbl">نوع *</label>
+          <select class="inp" id="mType">
+            <option value="call">Call — خرید</option>
+            <option value="put">Put — فروش</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="g3">
+        <div class="fg">
+          <label class="lbl">قیمت اعمال *</label>
+          <input class="inp" id="mStrike" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="lbl">پریمیوم *</label>
+          <input class="inp" id="mPrem" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="lbl">روز تا سررسید *</label>
+          <input class="inp" id="mDte" type="number" min="1" placeholder="30">
+        </div>
+      </div>
+
+      <div class="g3">
+        <div class="fg">
+          <label class="lbl">قیمت خرید (Bid)</label>
+          <input class="inp" id="mBid" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="lbl">قیمت فروش (Ask)</label>
+          <input class="inp" id="mAsk" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="lbl">دلتا (0 تا 1)</label>
+          <input class="inp" id="mDelta" type="number" step="0.01" min="-1" max="1" placeholder="0.50">
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="fg">
+          <label class="lbl">حجم معاملات</label>
+          <input class="inp" id="mVol" type="number" min="0" placeholder="0">
+        </div>
+        <div class="fg">
+          <label class="lbl">ارزش معاملات</label>
+          <input class="inp" id="mVal" type="number" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:7px;margin-top:4px">
+        <button class="btn btn-success" onclick="addManual()" style="flex:1">➕ افزودن قرارداد</button>
+        <button class="btn btn-sm" onclick="clearManual()">پاک کردن</button>
+      </div>
+    </div>
+
+  </div><!-- /g2 -->
+
+  <!-- Symbol Prices -->
+  <div class="card">
+    <div class="card-title">💰 قیمت جاری سهم پایه
+      <span style="margin-right:auto;font-size:11px;color:var(--t3);font-weight:400">
+        برای محاسبه دقیق Covered Call و سربه‌سر درصدی وارد کنید
+      </span>
+    </div>
+    <div id="symPriceArea">
+      <p style="color:var(--t3);font-size:12px">پس از بارگذاری داده، نمادها اینجا نمایش داده می‌شوند.</p>
+    </div>
+  </div>
+
+</div><!-- /tab-import -->
+
+
+<!-- ── TAB: CONTRACTS ──────────────────────────── -->
+<div class="tab-pane" id="tab-contracts">
+
+  <div class="card" style="margin-bottom:0">
+    <div class="sec-hdr">
+      <div class="sec-ttl">📋 همه قراردادها</div>
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+        <input class="inp" id="cSearch" placeholder="جستجو نماد..." style="width:140px"
+               oninput="renderContracts()">
+        <select class="inp" id="cTypeF" style="width:90px" onchange="renderContracts()">
+          <option value="">همه</option>
+          <option value="call">Call</option>
+          <option value="put">Put</option>
+        </select>
+        <select class="inp" id="cSymF" style="width:120px" onchange="renderContracts()">
+          <option value="">همه نمادها</option>
+        </select>
+        <button class="btn btn-sm" onclick="sortBy('baseSymbol')">↕ نماد</button>
+        <button class="btn btn-sm" onclick="sortBy('strike')">↕ اعمال</button>
+        <button class="btn btn-sm" onclick="sortBy('premium')">↕ پریمیوم</button>
+        <button class="btn btn-sm" onclick="sortBy('dte')">↕ روز</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ پاک‌کردن همه</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px" class="tbl-wrap">
+      <table id="cTbl">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>نماد پایه</th>
+            <th>نماد قرارداد</th>
+            <th>نوع</th>
+            <th>قیمت اعمال</th>
+            <th>پریمیوم</th>
+            <th>Bid</th>
+            <th>Ask</th>
+            <th>دلتا</th>
+            <th>روز</th>
+            <th>حجم</th>
+            <th>نقدشوندگی</th>
+            <th>منبع</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="cBody">
+          <tr><td colspan="14" class="no-data">قراردادی وجود ندارد</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /tab-contracts -->
+
+
+<!-- ── TAB: RESULTS ────────────────────────────── -->
+<div class="tab-pane" id="tab-results">
+
+  <!-- Summary Stats -->
+  <div class="g4" style="margin-bottom:14px" id="summaryStats">
+    <div class="stat blu"><div class="stat-lbl">کل استراتژی‌ها</div><div class="stat-val" id="sTotalStrats">0</div></div>
+    <div class="stat grn"><div class="stat-lbl">Bull Call / Bull Put</div><div class="stat-val" id="sBCS">0</div></div>
+    <div class="stat red"><div class="stat-lbl">Bear Put / Bear Call</div><div class="stat-val" id="sBPS">0</div></div>
+    <div class="stat gld"><div class="stat-lbl">بهترین امتیاز</div><div class="stat-val" id="sBestScore">—</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title">🔍 فیلترهای پیشرفته</div>
+    <div class="g4">
+      <div class="fg">
+        <label class="lbl">نوع استراتژی</label>
+        <select class="inp" id="rTypeF" onchange="renderResults()">
+          <option value="">همه</option>
+          <option value="bull_call_spread">Bull Call Spread</option>
+          <option value="bear_put_spread">Bear Put Spread</option>
+          <option value="bull_put_credit">Bull Put Credit</option>
+          <option value="bear_call_credit">Bear Call Credit</option>
+          <option value="call_calendar">Call Calendar Spread</option>
+          <option value="put_calendar">Put Calendar Spread</option>
+          <option value="call_diagonal">Call Diagonal Spread</option>
+          <option value="put_diagonal">Put Diagonal Spread</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="lbl">نماد پایه</label>
+        <select class="inp" id="rSymF" onchange="renderResults()">
+          <option value="">همه</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="lbl">دسته‌بندی</label>
+        <select class="inp" id="rClassF" onchange="renderResults()">
+          <option value="">همه</option>
+          <option value="VERTICAL">VERTICAL</option>
+          <option value="CALENDAR">CALENDAR</option>
+          <option value="DIAGONAL">DIAGONAL</option>
+          <option value="SINGLE">SINGLE</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="lbl">حداقل احتمال ٪</label>
+        <input class="inp" id="rMinProb" type="number" min="0" max="100" value="0" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">حداقل نقدشوندگی</label>
+        <input class="inp" id="rMinLiq" type="number" min="0" max="100" value="0" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">حداقل بازده تا سررسید ٪</label>
+        <input class="inp" id="rMinRet" type="number" value="0" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">حداکثر ریسک (ریال)</label>
+        <input class="inp" id="rMaxRisk" type="number" placeholder="بدون محدودیت" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">حداقل حجم</label>
+        <input class="inp" id="rMinVol" type="number" value="0" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">حداقل ارزش معاملات</label>
+        <input class="inp" id="rMinVal" type="number" value="0" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">DTE از</label>
+        <input class="inp" id="rDteMin" type="number" value="0" onchange="renderResults()">
+      </div>
+      <div class="fg">
+        <label class="lbl">DTE تا</label>
+        <input class="inp" id="rDteMax" type="number" value="9999" onchange="renderResults()">
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:4px">
+      <button class="btn btn-primary btn-sm" onclick="runScan()">🔄 بازسازی</button>
+      <button class="btn btn-sm" onclick="resetFilters()">↺ حذف فیلترها</button>
+      <button class="btn btn-success btn-sm" onclick="exportCSV()">⬇️ خروجی CSV</button>
+      <span id="rCount" style="font-size:11px;color:var(--t3)"></span>
+    </div>
+  </div>
+
+  <!-- Results Table -->
+  <div class="card" style="margin-bottom:0">
+    <div class="tbl-wrap">
+      <table id="rTbl">
+        <thead>
+          <tr>
+            <th>رتبه</th>
+            <th onclick="setSortKey('symbol')" style="cursor:pointer" id="sh-symbol">نماد</th>
+            <th onclick="setSortKey('type')" style="cursor:pointer" id="sh-type">استراتژی</th>
+            <th>دسته</th>
+            <th>Side</th>
+            <th>خرید</th>
+            <th>فروش</th>
+            <th onclick="setSortKey('dte')" style="cursor:pointer" id="sh-dte">سررسید</th>
+            <th>∆DTE</th>
+            <th onclick="setSortKey('capitalRequired')" style="cursor:pointer" id="sh-cap">سرمایه</th>
+            <th onclick="setSortKey('maxProfit')" style="cursor:pointer" id="sh-mp">حداکثر سود</th>
+            <th onclick="setSortKey('maxLoss')" style="cursor:pointer" id="sh-ml">حداکثر زیان</th>
+            <th onclick="setSortKey('breakeven')" style="cursor:pointer" id="sh-be">سربه‌سر</th>
+            <th onclick="setSortKey('riskReward')" style="cursor:pointer" id="sh-rr">R/R</th>
+            <th onclick="setSortKey('returnToExpiry')" style="cursor:pointer" id="sh-rte">بازده تا سررسید</th>
+            <th onclick="setSortKey('pop')" style="cursor:pointer" id="sh-pop">احتمال٪</th>
+            <th onclick="setSortKey('liquidityScore')" style="cursor:pointer" id="sh-liq">نقدشوندگی</th>
+            <th onclick="setSortKey('score')" style="cursor:pointer" id="sh-score">امتیاز</th>
+            <th>فرصت</th>
+            <th>جزئیات</th>
+          </tr>
+        </thead>
+        <tbody id="rBody">
+          <tr><td colspan="20" class="no-data">برای مشاهده نتایج دکمه «اسکن کامل» را بزنید</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /tab-results -->
+
+</main><!-- /main -->
+
+<!-- ═══════════════════════════════════════════════
+     MODAL: Edit Contract
+═══════════════════════════════════════════════ -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-ttl">✏️ ویرایش قرارداد</div>
+    <button class="modal-x" onclick="closeModal('editModal')">✕</button>
+    <input type="hidden" id="eid">
+    <div class="g2">
+      <div class="fg"><label class="lbl">نماد پایه</label><input class="inp" id="eSym"></div>
+      <div class="fg"><label class="lbl">نوع</label>
+        <select class="inp" id="eType"><option value="call">Call</option><option value="put">Put</option></select>
+      </div>
+    </div>
+    <div class="g3">
+      <div class="fg"><label class="lbl">قیمت اعمال</label><input class="inp" id="eStrike" type="number"></div>
+      <div class="fg"><label class="lbl">پریمیوم</label><input class="inp" id="ePrem" type="number"></div>
+      <div class="fg"><label class="lbl">روز</label><input class="inp" id="eDte" type="number"></div>
+    </div>
+    <div class="g3">
+      <div class="fg"><label class="lbl">Bid</label><input class="inp" id="eBid" type="number"></div>
+      <div class="fg"><label class="lbl">Ask</label><input class="inp" id="eAsk" type="number"></div>
+      <div class="fg"><label class="lbl">دلتا</label><input class="inp" id="eDelta" type="number" step="0.01"></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="lbl">حجم</label><input class="inp" id="eVol" type="number"></div>
+      <div class="fg"><label class="lbl">ارزش</label><input class="inp" id="eVal" type="number"></div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:8px">
+      <button class="btn btn-primary" onclick="saveEdit()">💾 ذخیره</button>
+      <button class="btn" onclick="closeModal('editModal')">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MODAL: Strategy Detail
+═══════════════════════════════════════════════ -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-ttl" id="detailTitle">جزئیات استراتژی</div>
+    <button class="modal-x" onclick="closeModal('detailModal')">✕</button>
+    <div id="detailBody"></div>
+    <canvas id="payoffCanvas"></canvas>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-box" id="toastBox"></div>
+<script>
+'use strict';
+/* ============================================================
+   IRAN OPTIONS MARKET INTELLIGENCE PLATFORM — Version 3-A
+   ============================================================
+   بر پایه V2 — تمام قابلیت‌های V2 حفظ شده‌اند
+   V3-A اضافه می‌کند:
+   NEW-A1  Long Call / Long Put
+   NEW-A2  Strategy Classification (side, classification)
+   NEW-A3  returnToExpiry = maxProfit/capitalRequired×100
+   NEW-A4  Hold-to-Expiry Metrics (minExpiryValue, maxExpiryValue)
+   NEW-A5  Custom Ranking Engine (وزن‌های قابل‌تنظیم کاربر)
+   NEW-A6  Advanced Filters (۱۱ فیلتر)
+   NEW-A7  Custom Sorting (همه ستون‌ها)
+   NEW-A8  Watchlist System (localStorage)
+   NEW-A9  Market Dashboard (کارت‌های فرصت)
+   NEW-A10 Buyer/Seller/Combined Mode
+   NEW-A11 Opportunity Detector
+   NEW-A12 Configurable Strike Gap
+   ============================================================ */
+
+// ── CONSTANTS ─────────────────────────────────────────────
+const CONTRACT_SIZE = 1000;
+let   DTE_TOLERANCE = 5;
+let   MAX_STRIKE_GAP_PCT = null; // null = بدون محدودیت تا زمانی که کاربر عدد وارد کند
+const HTE_PRICE_RANGE = 0.50; // برای Long Call/Put: فرض ۵۰٪ تغییر قیمت
+
+/* STRATEGY_META: هر نوع استراتژی — side و classification
+   این آبجکت پایهٔ معماری آینده (V3-B,C,D) است */
+const STRATEGY_META = {
+  bull_call_spread:     { side:'buy',  classification:'VERTICAL',  label:'Bull Call Spread'        },
+  bear_put_spread:      { side:'buy',  classification:'VERTICAL',  label:'Bear Put Spread'         },
+  bull_put_credit:      { side:'sell', classification:'VERTICAL',  label:'Bull Put Credit'         },
+  bear_call_credit:     { side:'sell', classification:'VERTICAL',  label:'Bear Call Credit'        },
+  call_calendar:        { side:'buy',  classification:'CALENDAR',  label:'Call Calendar Spread'    },
+  put_calendar:         { side:'buy',  classification:'CALENDAR',  label:'Put Calendar Spread'     },
+  call_diagonal:        { side:'buy',  classification:'DIAGONAL',  label:'Call Diagonal Spread'    },
+  put_diagonal:         { side:'buy',  classification:'DIAGONAL',  label:'Put Diagonal Spread'     },
+  long_call:            { side:'buy',  classification:'SINGLE',    label:'Long Call'               },
+  long_put:             { side:'buy',  classification:'SINGLE',    label:'Long Put'                },
+};
+
+// ── STATE ──────────────────────────────────────────────────
+const S = {
+  contracts:    [],
+  strategies:   [],
+  symbolPrices: {},
+  warnings:     [],
+  // V3-A additions
+  mode:         'combined',    // 'buyer' | 'seller' | 'combined'
+  watchlist:    new Set(),
+  rankWeights: {
+    VERTICAL: { ret:0, rr:0, cap:0, pop:0, be:0, delta:0, iv:0, bas:0, vol:0, oi:0 },
+    CALENDAR:  { ret:0, rr:0, cap:0, pop:0, be:0, delta:0, iv:0, bas:0, vol:0, oi:0 },
+    DIAGONAL:  { ret:0, rr:0, cap:0, pop:0, be:0, delta:0, iv:0, bas:0, vol:0, oi:0 },
+  },
+  rankCat: 'VERTICAL',   // دسته فعلی در UI رتبه‌بندی
+  advFilters: {
+    minProb:0, minLiq:0, minReturn:0, maxLoss:null,
+    minVolume:0, minValue:0,
+    dteMin:0, dteMax:9999,
+    watchlistOnly:false,
+    strategyType:'', classification:'',
+  },
+  resultSort: { key:'score', dir:-1 },
+  sortKey: null, sortDir: 1,   // contract table sort (V2 compat)
+};
+
+// ── ID GENERATOR ───────────────────────────────────────────
+let _seq = 1;
+const uid = () => 'id' + (_seq++);
+
+// ── NUMBER HELPERS ─────────────────────────────────────────
+const toNum = v => {
+  if (v == null || v === '') return null;
+  const n = parseFloat(String(v).replace(/[,،٬\s]/g, ''));
+  return isNaN(n) ? null : n;
+};
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+// Persian number formatter
+const fmt = (n, dec = 0) => {
+  if (n == null || !isFinite(n)) return '—';
+  return new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: dec,
+    minimumFractionDigits: dec,
+  }).format(n);
+};
+const fmtPct = n => {
+  if (n == null || !isFinite(n)) return '—';
+  return (n >= 0 ? '+' : '') + fmt(n, 1) + '%';
+};
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 1 — PARSER
+//  هوشمند تشخیص ستون‌ها؛ بدون وابستگی به ترتیب
+// ═══════════════════════════════════════════════════════════
+
+/*
+  الگوهای شناسایی ستون‌ها در فایل‌های خروجی بورس ایران
+  هر کلید: نام ستون داخلی → آرایه‌ای از Regex که ممکن است در هدر باشد
+*/
+const COL_MAP = {
+  symbol:  [/نماد/i, /symbol/i, /ticker/i, /code/i, /کد\s*نماد/i],
+  strike:  [/اعمال/i, /strike/i, /exercise/i, /قیمت\s*اعمال/i, /execution/i],
+  premium: [/آخرین\s*قیمت/i, /last\s*price/i, /premium/i, /پریمیوم/i, /معامله\s*شده/i, /close/i],
+  bid:     [/خرید/i, /bid/i, /best\s*bid/i, /بهترین\s*خرید/i],
+  ask:     [/فروش/i, /ask/i, /best\s*ask/i, /بهترین\s*فروش/i, /offer/i],
+  volume:  [/حجم/i, /volume/i, /vol/i, /تعداد/i],
+  value:   [/ارزش/i, /value/i, /amount/i, /turnover/i, /معاملات/i],
+  delta:   [/دلتا/i, /delta/i],
+  dte:     [/روز/i, /days/i, /dte/i, /تا\s*سررسید/i, /باقی/i, /remaining/i, /expir/i, /مانده/i],
+  type:    [/نوع/i, /type/i, /call.put/i, /c\/p/i, /option\s*type/i, /نوع\s*اختیار/i],
+};
+
+/** شناسایی یک ستون بر اساس هدر آن */
+const detectCol = (header, patterns) =>
+  patterns.some(p => p.test(String(header).trim()));
+
+/** FIX-1: شناسایی Call یا Put — هرگز default نیست؛ null برمی‌گردد
+ *  پشتیبانی از پیشوندهای بورس ایران:
+ *    ض = Call (اختیار خرید)
+ *    ط = Put  (اختیار فروش)
+ */
+function detectType(symbolRaw, typeCell) {
+  // اولویت اول: ستون type اگر موجود باشد
+  if (typeCell != null && String(typeCell).trim() !== '') {
+    const t = String(typeCell).toUpperCase().trim();
+    if (t === 'C' || /^CALL$/i.test(t) || /خرید/.test(t)) return 'call';
+    if (t === 'P' || /^PUT$/i.test(t)  || /فروش/.test(t)) return 'put';
+  }
+
+  const s = String(symbolRaw ?? '').trim();
+
+  // پیشوند ض = Call، پیشوند ط = Put (استاندارد بورس ایران)
+  if (s.startsWith('ض')) return 'call';
+  if (s.startsWith('ط')) return 'put';
+
+  // قابل تشخیص نیست — null برمی‌گردد، نه default
+  return null;
+}
+
+/** استخراج نماد پایه از نماد قرارداد ایرانی
+ *  ضفملی۱۴۰۲ → فملی  |  طخودرو۱۴۰۳ → خودرو
+ */
+function extractBase(symbol) {
+  let s = String(symbol ?? '').trim();
+  s = s.replace(/^[ضط]/, '');        // حذف پیشوند ض یا ط
+  s = s.replace(/[CP]\d*$/i, '');   // حذف C/P در انتها
+  s = s.replace(/[۰-۹0-9]+$/, ''); // حذف اعداد انتهایی
+  return s || symbol;
+}
+
+/** پارس یک فایل به آرایه‌ای از ردیف‌های خام */
+async function parseFile(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        res(rowsToContracts(rows, file.name));
+      } catch (err) { rej(err); }
+    };
+    reader.onerror = () => rej(new Error('خواندن فایل ناموفق'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+/** تبدیل ردیف‌های خام به قراردادها — V2: اعتبارسنجی + هشدار */
+function rowsToContracts(rows, source) {
+  if (rows.length < 2) return [];
+
+  let hdrIdx = 0;
+  for (let i = 0; i < Math.min(8, rows.length); i++) {
+    if (rows[i].some(c => detectCol(c, COL_MAP.strike) || detectCol(c, COL_MAP.symbol))) {
+      hdrIdx = i; break;
+    }
+  }
+  const headers = rows[hdrIdx];
+  const cm = {};
+  headers.forEach((h, i) => {
+    for (const [key, pats] of Object.entries(COL_MAP)) {
+      if (cm[key] == null && detectCol(h, pats)) cm[key] = i;
+    }
+  });
+
+  const contracts = [];
+  for (let r = hdrIdx + 1; r < rows.length; r++) {
+    const row = rows[r];
+    if (row.every(c => c === '' || c == null)) continue;
+
+    const get = k => (cm[k] != null ? row[cm[k]] : null);
+    const rowLabel = `ردیف ${r + 1} (${source})`;
+
+    const symbolRaw = String(get('symbol') ?? '').trim();
+    if (!symbolRaw) continue;
+
+    const strike  = toNum(get('strike'));
+    const premium = toNum(get('premium'));
+    if (strike == null && premium == null) continue;
+
+    // FIX-2: اعتبارسنجی مقادیر
+    if (strike != null && strike <= 0) {
+      S.warnings.push({ row: rowLabel, msg: `قیمت اعمال نامعتبر: ${strike}` });
+      continue;
+    }
+    if (premium != null && premium < 0) {
+      S.warnings.push({ row: rowLabel, msg: `پریمیوم منفی: ${premium}` });
+      continue;
+    }
+    const volume = toNum(get('volume')) ?? 0;
+    if (volume < 0) {
+      S.warnings.push({ row: rowLabel, msg: `حجم منفی: ${volume}` });
+      continue;
+    }
+
+    // FIX-1: تشخیص نوع — null رد می‌شود
+    const typeRaw = get('type');
+    const cType   = detectType(symbolRaw, typeRaw);
+    if (cType === null) {
+      S.warnings.push({ row: rowLabel, msg: `نوع قرارداد نامشخص: ${symbolRaw}` });
+      continue;
+    }
+
+    const baseSymbol = extractBase(symbolRaw);
+
+    contracts.push({
+      id:          uid(),
+      symbol:      symbolRaw,
+      baseSymbol,
+      type:        cType,
+      strike:      strike  ?? 0,
+      premium:     premium ?? 0,
+      bid:         toNum(get('bid'))    ?? 0,
+      ask:         toNum(get('ask'))    ?? 0,
+      delta:       toNum(get('delta')),
+      dte:         toNum(get('dte'))    ?? 30,
+      volume,
+      value:       toNum(get('value'))  ?? 0,
+      source:      source ?? 'manual',
+    });
+  }
+  return contracts;
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 2 — LIQUIDITY SCORER
+//  امتیاز نقدشوندگی: حجم (۴۰) + ارزش (۴۰) + اسپرد Bid/Ask (۲۰)
+// ═══════════════════════════════════════════════════════════
+function liqScore(c) {
+  let s = 0;
+
+  // حجم — لگاریتمی، حداکثر ۴۰
+  s += clamp(Math.log10((c.volume || 0) + 1) / 4 * 40, 0, 40);
+
+  // ارزش — لگاریتمی، حداکثر ۴۰
+  s += clamp(Math.log10((c.value || 0) + 1) / 8 * 40, 0, 40);
+
+  // اسپرد: هرچه کمتر بهتر — حداکثر ۲۰
+  if (c.ask > 0 && c.bid > 0) {
+    const spread = (c.ask - c.bid) / c.ask;
+    s += clamp((1 - spread) * 20, 0, 20);
+  } else {
+    s += 5; // اگر Bid/Ask نبود امتیاز حداقل می‌دهیم
+  }
+
+  return Math.round(clamp(s, 0, 100));
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 3 — STRATEGY CALCULATORS  (V2)
+//  ضریب CONTRACT_SIZE در همه محاسبات
+// ═══════════════════════════════════════════════════════════
+
+/** FIX-4: بازده سالانه compound — محافظ در برابر مقادیر غیرواقعی */
+function annualizeReturn(ror, dte) {
+  if (dte <= 0) return 0;
+  const r = ror / 100;
+  // حداکثر بازده سالانه ۵۰۰٪ — جلوگیری از اعداد غیرواقعی
+  const raw = (Math.pow(1 + r, 365 / dte) - 1) * 100;
+  return clamp(raw, -500, 500);
+}
+
+/**
+ * Bull Call Spread — V2
+ * FIX-3: DTE یکسان (tolerance ±5)
+ * FIX-4: annualizeReturn compound
+ * FIX-5: strike distance check
+ */
+function calcBullCallSpread(longLeg, shortLeg) {
+  if (!longLeg || !shortLeg) return null;
+  if (longLeg.baseSymbol !== shortLeg.baseSymbol) return null;
+  if (longLeg.strike >= shortLeg.strike) return null;
+
+  // FIX-3: بررسی DTE
+  if (Math.abs(longLeg.dte - shortLeg.dte) > DTE_TOLERANCE) return null;
+
+  // بررسی فاصله استرایک — فقط اگه کاربر محدودیت تنظیم کرده
+  if (MAX_STRIKE_GAP_PCT !== null) {
+    const sp = S.symbolPrices[longLeg.baseSymbol];
+    if (sp > 0) {
+      const gap = (shortLeg.strike - longLeg.strike) / sp;
+      if (gap > MAX_STRIKE_GAP_PCT) return null;
+    }
+  }
+
+  const netDebitPerShare = longLeg.premium - shortLeg.premium;
+  if (netDebitPerShare <= 0) return null;
+
+  const netDebit  = netDebitPerShare * CONTRACT_SIZE;
+  const maxProfit = (shortLeg.strike - longLeg.strike - netDebitPerShare) * CONTRACT_SIZE;
+  const maxLoss   = netDebit;
+  const breakeven = longLeg.strike + netDebitPerShare;
+  if (maxProfit <= 0) return null;
+
+  const dte    = Math.round((longLeg.dte + shortLeg.dte) / 2);
+  const ror    = maxLoss > 0 ? (maxProfit / maxLoss) * 100 : 0;
+  const annRet = annualizeReturn(ror, dte);   // FIX-4
+  const liq    = Math.min(liqScore(longLeg), liqScore(shortLeg));
+  const pop    = calcPoP('bull_call', longLeg, shortLeg);
+
+  return {
+    id:'', type:'bull_call_spread', direction:'bullish', nature:'debit',
+    symbol: longLeg.baseSymbol, longLeg, shortLeg,
+    netDebit, netCredit:0, maxProfit, maxLoss, breakeven,
+    capitalRequired: maxLoss, returnOnRisk: ror, annualizedReturn: annRet,
+    pop, liquidityScore: liq,
+    riskReward: maxProfit / Math.max(maxLoss, 1),
+    dte, dteDiff: Math.abs(longLeg.dte - shortLeg.dte),
+    score: 0,
+  };
+}
+
+/** Bear Put Spread — V2 */
+function calcBearPutSpread(longLeg, shortLeg) {
+  if (!longLeg || !shortLeg) return null;
+  if (longLeg.baseSymbol !== shortLeg.baseSymbol) return null;
+  if (longLeg.strike <= shortLeg.strike) return null;
+  if (Math.abs(longLeg.dte - shortLeg.dte) > DTE_TOLERANCE) return null;
+
+  if (MAX_STRIKE_GAP_PCT !== null) {
+    const sp = S.symbolPrices[longLeg.baseSymbol];
+    if (sp > 0) {
+      const gap = (longLeg.strike - shortLeg.strike) / sp;
+      if (gap > MAX_STRIKE_GAP_PCT) return null;
+    }
+  }
+
+  const netDebitPerShare = longLeg.premium - shortLeg.premium;
+  if (netDebitPerShare <= 0) return null;
+
+  const netDebit  = netDebitPerShare * CONTRACT_SIZE;
+  const maxProfit = (longLeg.strike - shortLeg.strike - netDebitPerShare) * CONTRACT_SIZE;
+  const maxLoss   = netDebit;
+  const breakeven = longLeg.strike - netDebitPerShare;
+  if (maxProfit <= 0) return null;
+
+  const dte    = Math.round((longLeg.dte + shortLeg.dte) / 2);
+  const ror    = maxLoss > 0 ? (maxProfit / maxLoss) * 100 : 0;
+  const annRet = annualizeReturn(ror, dte);
+  const liq    = Math.min(liqScore(longLeg), liqScore(shortLeg));
+  const pop    = calcPoP('bear_put', longLeg, shortLeg);
+
+  return {
+    id:'', type:'bear_put_spread', direction:'bearish', nature:'debit',
+    symbol: longLeg.baseSymbol, longLeg, shortLeg,
+    netDebit, netCredit:0, maxProfit, maxLoss, breakeven,
+    capitalRequired: maxLoss, returnOnRisk: ror, annualizedReturn: annRet,
+    pop, liquidityScore: liq,
+    riskReward: maxProfit / Math.max(maxLoss, 1),
+    dte, dteDiff: Math.abs(longLeg.dte - shortLeg.dte),
+    score: 0,
+  };
+}
+
+/**
+ * NEW-1: Bull Put Credit Spread
+ *   فروش Put با strike بالاتر (shortLeg) + خرید Put با strike پایین‌تر (longLeg)
+ *   Net Credit   = (shortPremium - longPremium) × CONTRACT_SIZE
+ *   Max Profit   = Net Credit
+ *   Max Loss     = (shortStrike - longStrike) × CONTRACT_SIZE − Net Credit
+ *   Breakeven    = shortStrike − netCreditPerShare
+ */
+function calcBullPutCredit(shortLeg, longLeg) {
+  if (!shortLeg || !longLeg) return null;
+  if (shortLeg.baseSymbol !== longLeg.baseSymbol) return null;
+  if (shortLeg.strike <= longLeg.strike) return null;
+  if (Math.abs(shortLeg.dte - longLeg.dte) > DTE_TOLERANCE) return null;
+
+  if (MAX_STRIKE_GAP_PCT !== null) {
+    const sp = S.symbolPrices[shortLeg.baseSymbol];
+    if (sp > 0) {
+      const gap = (shortLeg.strike - longLeg.strike) / sp;
+      if (gap > MAX_STRIKE_GAP_PCT) return null;
+    }
+  }
+
+  const netCreditPerShare = shortLeg.premium - longLeg.premium;
+  if (netCreditPerShare <= 0) return null;
+
+  const netCredit = netCreditPerShare * CONTRACT_SIZE;
+  const maxProfit = netCredit;
+  const maxLoss   = (shortLeg.strike - longLeg.strike) * CONTRACT_SIZE - netCredit;
+  const breakeven = shortLeg.strike - netCreditPerShare;
+  if (maxLoss <= 0) return null;
+
+  const dte    = Math.round((shortLeg.dte + longLeg.dte) / 2);
+  const ror    = maxLoss > 0 ? (maxProfit / maxLoss) * 100 : 0;
+  const annRet = annualizeReturn(ror, dte);
+  const liq    = Math.min(liqScore(shortLeg), liqScore(longLeg));
+  const pop    = calcPoP('bull_put_credit', shortLeg, longLeg);
+
+  return {
+    id:'', type:'bull_put_credit', direction:'bullish', nature:'credit',
+    symbol: shortLeg.baseSymbol, longLeg, shortLeg,
+    netDebit:0, netCredit, maxProfit, maxLoss, breakeven,
+    capitalRequired: maxLoss, returnOnRisk: ror, annualizedReturn: annRet,
+    pop, liquidityScore: liq,
+    riskReward: maxProfit / Math.max(maxLoss, 1),
+    dte, dteDiff: Math.abs(shortLeg.dte - longLeg.dte),
+    score: 0,
+  };
+}
+
+/**
+ * NEW-2: Bear Call Credit Spread
+ *   فروش Call با strike پایین‌تر (shortLeg) + خرید Call با strike بالاتر (longLeg)
+ *   Net Credit   = (shortPremium - longPremium) × CONTRACT_SIZE
+ *   Max Profit   = Net Credit
+ *   Max Loss     = (longStrike - shortStrike) × CONTRACT_SIZE − Net Credit
+ *   Breakeven    = shortStrike + netCreditPerShare
+ */
+function calcBearCallCredit(shortLeg, longLeg) {
+  if (!shortLeg || !longLeg) return null;
+  if (shortLeg.baseSymbol !== longLeg.baseSymbol) return null;
+  if (shortLeg.strike >= longLeg.strike) return null;
+  if (Math.abs(shortLeg.dte - longLeg.dte) > DTE_TOLERANCE) return null;
+
+  if (MAX_STRIKE_GAP_PCT !== null) {
+    const sp = S.symbolPrices[shortLeg.baseSymbol];
+    if (sp > 0) {
+      const gap = (longLeg.strike - shortLeg.strike) / sp;
+      if (gap > MAX_STRIKE_GAP_PCT) return null;
+    }
+  }
+
+  const netCreditPerShare = shortLeg.premium - longLeg.premium;
+  if (netCreditPerShare <= 0) return null;
+
+  const netCredit = netCreditPerShare * CONTRACT_SIZE;
+  const maxProfit = netCredit;
+  const maxLoss   = (longLeg.strike - shortLeg.strike) * CONTRACT_SIZE - netCredit;
+  const breakeven = shortLeg.strike + netCreditPerShare;
+  if (maxLoss <= 0) return null;
+
+  const dte    = Math.round((shortLeg.dte + longLeg.dte) / 2);
+  const ror    = maxLoss > 0 ? (maxProfit / maxLoss) * 100 : 0;
+  const annRet = annualizeReturn(ror, dte);
+  const liq    = Math.min(liqScore(shortLeg), liqScore(longLeg));
+  const pop    = calcPoP('bear_call_credit', shortLeg, longLeg);
+
+  return {
+    id:'', type:'bear_call_credit', direction:'bearish', nature:'credit',
+    symbol: shortLeg.baseSymbol, longLeg, shortLeg,
+    netDebit:0, netCredit, maxProfit, maxLoss, breakeven,
+    capitalRequired: maxLoss, returnOnRisk: ror, annualizedReturn: annRet,
+    pop, liquidityScore: liq,
+    riskReward: maxProfit / Math.max(maxLoss, 1),
+    dte, dteDiff: Math.abs(shortLeg.dte - longLeg.dte),
+    score: 0,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 3c — CALENDAR & DIAGONAL SPREAD  (V3-B)
+//  پای نزدیک (nearLeg) فروخته می‌شود، پای دور (farLeg) خریده می‌شود
+//  Calendar: استرایک یکسان  |  Diagonal: استرایک متفاوت
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * calcCalendarSpread — Call یا Put
+ * nearLeg: سررسید نزدیک‌تر (فروش)
+ * farLeg:  سررسید دورتر  (خرید)
+ *
+ * Net Debit      = (farPremium - nearPremium) × CONTRACT_SIZE
+ * Max Loss       = Net Debit (اگه هر دو بی‌ارزش بشن)
+ * Max Profit     = تخمینی — در سررسید nearLeg، ارزش farLeg هنوز باقیه
+ *                  ≈ nearPremium × CONTRACT_SIZE (تایم ولیو پای نزدیک)
+ * Breakeven      = strike (تقریب — در سررسید nearLeg)
+ */
+function calcCalendarSpread(nearLeg, farLeg, optType) {
+  if (!nearLeg || !farLeg) return null;
+  if (nearLeg.baseSymbol !== farLeg.baseSymbol) return null;
+  if (nearLeg.type !== optType || farLeg.type !== optType) return null;
+  if (nearLeg.dte >= farLeg.dte) return null;   // nearLeg باید سررسید نزدیک‌تر باشه
+  if (nearLeg.strike !== farLeg.strike) return null;  // Calendar = استرایک یکسان
+
+  const netDebitPerShare = farLeg.premium - nearLeg.premium;
+  if (netDebitPerShare <= 0) return null;  // farLeg باید گران‌تر باشه
+
+  const netDebit  = netDebitPerShare * CONTRACT_SIZE;
+  const maxLoss   = netDebit;
+  // تخمین maxProfit: ارزش زمانی پای نزدیک که به ما می‌رسه
+  const maxProfit = nearLeg.premium * CONTRACT_SIZE;
+  const breakeven = nearLeg.strike;
+  if (maxProfit <= 0) return null;
+
+  const dte    = nearLeg.dte;  // تا سررسید اول
+  const dteDiff = farLeg.dte - nearLeg.dte;
+  const ror    = maxLoss > 0 ? (maxProfit / maxLoss) * 100 : 0;
+  const annRet = annualizeReturn(ror, dte);
+  const liq    = Math.min(liqScore(nearLeg), liqScore(farLeg));
+  const pop    = nearLeg.delta != null ? Math.round(Math.abs(nearLeg.delta) * 100) : null;
+
+  const isCall = optType === 'call';
+  return {
+    id:'', type: isCall ? 'call_calendar' : 'put_calendar',
+    direction: isCall ? 'neutral_bullish' : 'neutral_bearish',
+    nature:'debit',
+    symbol: nearLeg.baseSymbol,
+    longLeg: farLeg, shortLeg: nearLeg,
+    netDebit, netCredit:0, maxProfit, maxLoss, breakeven,
+    capitalRequired: maxLoss, returnOnRisk: ror, annualizedReturn: annRet,
+    pop, liquidityScore: liq,
+    riskReward: maxProfit / Math.max(maxLoss, 1),
+    dte, dteDiff,
+    isCalendarEstimate: true,
+    score: 0,
+  };
+}
+
+/**
+ * calcDiagonalSpread — Call یا Put
+ * nearLeg: سررسید نزدیک (فروش)، farLeg: سررسید دور (خرید)
+ * استرایک متفاوت — مثل Calendar ولی با Strike Gap
+ */
+function calcDiagonalSpread(nearLeg, farLeg, optType) {
+  if (!nearLeg || !farLeg) return null;
+  if (nearLeg.baseSymbol !== farLeg.baseSymbol) return null;
+  if (nearLeg.type !== optType || farLeg.type !== optType) return null;
+  if (nearLeg.dte >= farLeg.dte) return null;
+  if (nearLeg.strike === farLeg.strike) return null;  // Diagonal = استرایک متفاوت
+
+  // بررسی Strike Gap — فقط اگه کاربر محدودیت تنظیم کرده
+  if (MAX_STRIKE_GAP_PCT !== null) {
+    const sp = S.symbolPrices[nearLeg.baseSymbol];
+    if (sp > 0) {
+      const gap = Math.abs(farLeg.strike - nearLeg.strike) / sp;
+      if (gap > MAX_STRIKE_GAP_PCT) return null;
+    }
+  }
+
+  const netDebitPerShare = farLeg.premium - nearLeg.premium;
+  if (netDebitPerShare <= 0) return null;
+
+  const netDebit  = netDebitPerShare * CONTRACT_SIZE;
+  const maxLoss   = netDebit;
+  const maxProfit = nearLeg.premium * CONTRACT_SIZE;
+  // breakeven تقریبی: میانگین استرایک‌ها
+  const breakeven = (nearLeg.strike + farLeg.strike) / 2;
+  if (maxProfit <= 0) return null;
+
+  const dte    = nearLeg.dte;
+  const dteDiff = farLeg.dte - nearLeg.dte;
+  const ror    = maxLoss > 0 ? (maxProfit / maxLoss) * 100 : 0;
+  const annRet = annualizeReturn(ror, dte);
+  const liq    = Math.min(liqScore(nearLeg), liqScore(farLeg));
+  const pop    = nearLeg.delta != null ? Math.round(Math.abs(nearLeg.delta) * 100) : null;
+
+  const isCall = optType === 'call';
+  return {
+    id:'', type: isCall ? 'call_diagonal' : 'put_diagonal',
+    direction: isCall ? 'bullish' : 'bearish',
+    nature:'debit',
+    symbol: nearLeg.baseSymbol,
+    longLeg: farLeg, shortLeg: nearLeg,
+    netDebit, netCredit:0, maxProfit, maxLoss, breakeven,
+    capitalRequired: maxLoss, returnOnRisk: ror, annualizedReturn: annRet,
+    pop, liquidityScore: liq,
+    riskReward: maxProfit / Math.max(maxLoss, 1),
+    dte, dteDiff,
+    isCalendarEstimate: true,
+    score: 0,
+  };
+}
+//  موتور مستقل احتمال — فعلاً از Delta تقریب می‌زند
+//  برای ارتقاء در V3 جدا نگه داشته شده
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * calcPoP: احتمال موفقیت — مستقل از منطق استراتژی
+ * @param {string} stratType
+ * @param {object} leg1 - longLeg یا shortLeg بسته به نوع
+ * @param {object} leg2
+ * @returns {number|null} — ۰ تا ۱۰۰ یا null اگر delta موجود نباشد
+ */
+function calcPoP(stratType, leg1, leg2) {
+  // اگر هیچ delta‌ای نداریم
+  if (leg1.delta == null && leg2.delta == null) return null;
+
+  const d1 = leg1.delta != null ? Math.abs(leg1.delta) : null;
+  const d2 = leg2.delta != null ? Math.abs(leg2.delta) : null;
+
+  switch (stratType) {
+    case 'bull_call':
+      // خرید Call: احتمال = delta پایه (long leg)
+      // هرچه delta بیشتر → احتمال بیشتر ITM شدن
+      if (d1 == null) return d2 != null ? Math.round((1 - d2) * 100) : null;
+      return Math.round(d1 * 100);
+
+    case 'bear_put':
+      // خرید Put: احتمال موفقیت = 1 - delta (چون put delta منفی)
+      if (d1 == null) return d2 != null ? Math.round(d2 * 100) : null;
+      return Math.round((1 - d1) * 100);
+
+    case 'bull_put_credit':
+      // فروش Put: موفقیت = قیمت بالای breakeven → ≈ 1 - delta فروخته‌شده
+      if (d1 == null) return null;
+      return Math.round((1 - d1) * 100);
+
+    case 'bear_call_credit':
+      // فروش Call: موفقیت = قیمت زیر breakeven → ≈ 1 - delta فروخته‌شده
+      if (d1 == null) return null;
+      return Math.round((1 - d1) * 100);
+
+    default:
+      return null;
+  }
+}
+
+
+// ── LONG CALL (NEW-A1) ─────────────────────────────────────
+/* Long Call: خرید یک Call ساده
+ * Max Loss    = premium × CONTRACT_SIZE
+ * Max Profit  = نامحدود (در HTE از فرض ±50٪ استفاده می‌شود)
+ * Breakeven   = strike + premium
+ */
+function calcLongCall(c) {
+  if (!c || c.type !== 'call') return null;
+  if (c.premium <= 0) return null;
+  const maxLoss    = c.premium * CONTRACT_SIZE;
+  const breakeven  = c.strike + c.premium;
+  const sp         = S.symbolPrices[c.baseSymbol];
+  // HTE estimate: قیمت هدف = strike × (1 + HTE_PRICE_RANGE)
+  const hteTarget  = sp ? sp * (1 + HTE_PRICE_RANGE) : c.strike * (1 + HTE_PRICE_RANGE);
+  const hteProfit  = Math.max(0, hteTarget - c.strike - c.premium) * CONTRACT_SIZE;
+  const pop        = c.delta != null ? Math.round(Math.abs(c.delta) * 100) : null;
+  const liq        = liqScore(c);
+  return {
+    id:'', type:'long_call', direction:'bullish', nature:'debit',
+    symbol: c.baseSymbol, leg: c, longLeg: c, shortLeg: null,
+    netDebit: maxLoss, netCredit: 0,
+    maxProfit: hteProfit,   // فرضی (HTE ۵۰٪) — برچسب در UI
+    maxLoss,
+    breakeven,
+    capitalRequired: maxLoss,
+    returnOnRisk: maxLoss > 0 ? (hteProfit / maxLoss) * 100 : 0,
+    annualizedReturn: 0,    // N/A برای Long single
+    pop, liquidityScore: liq,
+    riskReward: maxLoss > 0 ? hteProfit / maxLoss : 0,
+    dte: c.dte, dteDiff: 0,
+    isHteEstimate: true,    // نشان‌گر: maxProfit فرضی است نه تضمینی
+    score: 0,
+  };
+}
+
+/* Long Put: خرید یک Put ساده
+ * Max Loss    = premium × CONTRACT_SIZE
+ * Max Profit  = (strike - premium) × CONTRACT_SIZE (قیمت به صفر برسد)
+ * Breakeven   = strike - premium
+ */
+function calcLongPut(c) {
+  if (!c || c.type !== 'put') return null;
+  if (c.premium <= 0 || c.strike <= c.premium) return null;
+  const maxLoss    = c.premium * CONTRACT_SIZE;
+  const breakeven  = c.strike - c.premium;
+  const sp         = S.symbolPrices[c.baseSymbol];
+  const hteTarget  = sp ? sp * (1 - HTE_PRICE_RANGE) : c.strike * (1 - HTE_PRICE_RANGE);
+  const hteProfit  = Math.max(0, c.strike - Math.max(0, hteTarget) - c.premium) * CONTRACT_SIZE;
+  const pop        = c.delta != null ? Math.round((1 - Math.abs(c.delta)) * 100) : null;
+  const liq        = liqScore(c);
+  return {
+    id:'', type:'long_put', direction:'bearish', nature:'debit',
+    symbol: c.baseSymbol, leg: c, longLeg: c, shortLeg: null,
+    netDebit: maxLoss, netCredit: 0,
+    maxProfit: hteProfit,
+    maxLoss,
+    breakeven,
+    capitalRequired: maxLoss,
+    returnOnRisk: maxLoss > 0 ? (hteProfit / maxLoss) * 100 : 0,
+    annualizedReturn: 0,
+    pop, liquidityScore: liq,
+    riskReward: maxLoss > 0 ? hteProfit / maxLoss : 0,
+    dte: c.dte, dteDiff: 0,
+    isHteEstimate: true,
+    score: 0,
+  };
+}
+
+// ── SCORING ENGINE (V4) — وزن‌های کاربر، جدا برای هر دسته ───
+// مقیاس‌دهی raw → 0..100
+function retScore(rte)   { return clamp((rte / 200) * 100, 0, 100); }
+function rrScore(rr)     { return clamp((rr  / 5)   * 100, 0, 100); }
+function capScore(strat) {
+  // سرمایه کمتر = امتیاز بیشتر؛ مرجع ۱۰ میلیون ریال
+  const cap = strat.capitalRequired || 0;
+  return clamp(100 - (cap / 10_000_000) * 100, 0, 100);
+}
+function beDistScore(strat) {
+  const price = S.symbolPrices[strat.symbol];
+  if (!price || price <= 0) return 50;
+  const distPct = Math.abs(strat.breakeven - price) / price * 100;
+
+  // جهت معامله: صعودی (سود با افزایش قیمت) یا نزولی (سود با کاهش قیمت)
+  const isBullish = strat.direction === 'bullish' || strat.direction === 'neutral_bullish';
+  const isBearish = strat.direction === 'bearish' || strat.direction === 'neutral_bearish';
+
+  // آیا قیمت فعلی از سربه‌سر، در جهت سودآور، عبور کرده؟
+  const passedFavorably =
+    (isBullish && price > strat.breakeven) ||
+    (isBearish && price < strat.breakeven);
+
+  if (passedFavorably) {
+    // قیمت از سربه‌سر رد شده: فاصله = حاشیه امن تا از دست رفتن سود → بیشتر بهتر
+    return clamp(distPct * 3, 0, 100);
+  }
+  // قیمت هنوز به سربه‌سر نرسیده: فاصله = مسیر باقی‌مانده تا سود → کمتر بهتر
+  return clamp(100 - distPct * 3, 0, 100);
+}
+function beDistPct(strat) {
+  const price = S.symbolPrices[strat.symbol];
+  if (!price || price <= 0) return null;
+  return (strat.breakeven - price) / price * 100;
+}
+function deltaScore(strat) {
+  // delta پای long — هرچه به 0.5 نزدیک‌تر، ATM‌تر (مطلوب‌تر برای اسپرد)
+  const leg = strat.longLeg || strat.leg;
+  if (!leg || leg.delta == null) return 50;
+  return clamp(100 - Math.abs(Math.abs(leg.delta) - 0.5) * 200, 0, 100);
+}
+function ivScore(strat) {
+  // IV پای long — اگه IV موجود نبود: 50 (نه مطلوب نه نامطلوب)
+  // فعلاً IV در داده ذخیره نشده — placeholder برای آینده
+  return 50;
+}
+function basScore(strat) {
+  // Bid-Ask Spread کمتر = بهتر (از liqScore استخراج می‌شود)
+  // liqScore قبلاً 20 امتیاز برای spread اختصاص داده؛ همان منطق
+  const legs = [strat.longLeg, strat.shortLeg, strat.leg].filter(Boolean);
+  if (!legs.length) return 50;
+  const scores = legs.map(l => {
+    if (l.ask > 0 && l.bid > 0) return clamp((1 - (l.ask - l.bid) / l.ask) * 100, 0, 100);
+    return 50;
+  });
+  return Math.min(...scores);
+}
+function volScore(strat) {
+  // حجم معاملات — لگاریتمی
+  const legs = [strat.longLeg, strat.shortLeg, strat.leg].filter(Boolean);
+  if (!legs.length) return 0;
+  const minVol = Math.min(...legs.map(l => l?.volume || 0));
+  return clamp(Math.log10(minVol + 1) / 4 * 100, 0, 100);
+}
+function oiScore(strat) {
+  // Open Interest — فعلاً از value به عنوان proxy استفاده می‌کنیم
+  const legs = [strat.longLeg, strat.shortLeg, strat.leg].filter(Boolean);
+  if (!legs.length) return 0;
+  const minVal = Math.min(...legs.map(l => l?.value || 0));
+  return clamp(Math.log10(minVal + 1) / 8 * 100, 0, 100);
+}
+
+// محاسبه امتیاز یک استراتژی بر اساس وزن‌های دسته مربوطه
+function scoreStrategy(strat) {
+  const cat = strat.classification || 'VERTICAL';
+  const W = S.rankWeights[cat] || S.rankWeights['VERTICAL'];
+
+  // مقادیر raw هر معیار
+  const scores = {
+    ret:   retScore(strat.returnToExpiry ?? strat.returnOnRisk ?? 0),
+    rr:    rrScore(strat.riskReward ?? 0),
+    cap:   capScore(strat),
+    pop:   strat.pop != null ? strat.pop : null,
+    be:    beDistScore(strat),
+    delta: deltaScore(strat),
+    iv:    ivScore(strat),
+    bas:   basScore(strat),
+    vol:   volScore(strat),
+    oi:    oiScore(strat),
+  };
+
+  // جمع وزن‌های فعال (وزن > 0)
+  let totalW = 0, weightedSum = 0;
+  for (const [k, w] of Object.entries(W)) {
+    if (w <= 0) continue;
+    const s = scores[k];
+    if (s == null) continue;   // pop=null: این معیار حذف می‌شود
+    totalW += w;
+    weightedSum += w * s;
+  }
+
+  // اگه همه وزن‌ها صفر بودند: fallback به بازدهی دوره
+  if (totalW === 0) return Math.round(clamp(scores.ret, 0, 100));
+
+  return Math.round(clamp(weightedSum / totalW, 0, 100));
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 3c — PAYOFF ENGINE  (NEW-3)
+//  تابع مرکزی محاسبه P&L در سررسید برای همه استراتژی‌ها
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * calcPayoff: سود/زیان در سررسید به ازای قیمت سهم داده‌شده
+ * @param {object} strat  — آبجکت استراتژی
+ * @param {number} price  — قیمت فرضی سهم در سررسید
+ * @returns {number}      — سود/زیان به ریال (×CONTRACT_SIZE لحاظ شده)
+ */
+function calcPayoff(strat, price) {
+  const L = strat.longLeg;
+  const S2 = strat.shortLeg;
+
+  switch (strat.type) {
+    case 'bull_call_spread': {
+      // خرید Call پایین + فروش Call بالا
+      const longPnL  = Math.max(0, price - L.strike)  - L.premium;
+      const shortPnL = S2.premium - Math.max(0, price - S2.strike);
+      return (longPnL + shortPnL) * CONTRACT_SIZE;
+    }
+    case 'bear_put_spread': {
+      // خرید Put بالا + فروش Put پایین
+      const longPnL  = Math.max(0, L.strike - price)  - L.premium;
+      const shortPnL = S2.premium - Math.max(0, S2.strike - price);
+      return (longPnL + shortPnL) * CONTRACT_SIZE;
+    }
+    case 'bull_put_credit': {
+      // فروش Put بالا + خرید Put پایین
+      const sellPnL = S2.premium - Math.max(0, S2.strike - price);
+      const buyPnL  = Math.max(0, L.strike - price)   - L.premium;
+      return (sellPnL + buyPnL) * CONTRACT_SIZE;
+    }
+    case 'bear_call_credit': {
+      // فروش Call پایین + خرید Call بالا
+      const sellPnL = S2.premium - Math.max(0, price - S2.strike);
+      const buyPnL  = Math.max(0, price - L.strike)   - L.premium;
+      return (sellPnL + buyPnL) * CONTRACT_SIZE;
+    }
+    case 'long_call': {
+      // خرید Call — سود نامحدود، زیان = پریمیوم
+      return (Math.max(0, price - L.strike) - L.premium) * CONTRACT_SIZE;
+    }
+    case 'long_put': {
+      // خرید Put — سود تا صفر شدن قیمت، زیان = پریمیوم
+      return (Math.max(0, L.strike - price) - L.premium) * CONTRACT_SIZE;
+    }
+    default:
+      return 0;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 5 — SCAN ENGINE  (V2)
+//  Pre-filter → DTE → Strike-distance → محاسبه
+// ═══════════════════════════════════════════════════════════
+
+// ── OPPORTUNITY DETECTOR ───────────────────────────────────
+function opportunityLabel(strat) {
+  const labels = [];
+  if (strat.pop != null && strat.pop >= 70 && strat.returnToExpiry >= 50 && strat.liquidityScore >= 50)
+    labels.push({ text:'فرصت برتر', cls:'' });
+  else if (strat.pop != null && strat.pop >= 75)
+    labels.push({ text:'احتمال بالا', cls:'' });
+  if (strat.returnToExpiry >= 200 && strat.liquidityScore >= 40)
+    labels.push({ text:'فرصت نادر', cls:'rare' });
+  if (strat.pop != null && strat.pop >= 60 && strat.returnToExpiry >= 80 && strat.liquidityScore >= 60)
+    labels.push({ text:'ستاپ قوی', cls:'conviction' });
+  return labels;
+}
+
+// ── FINALIZE  (V3-A) ───────────────────────────────────────
+function finalize(strat) {
+  if (!strat) return null;
+  strat.id = uid();
+
+  // Classification from STRATEGY_META
+  const meta = STRATEGY_META[strat.type] || { side:'buy', classification:'VERTICAL' };
+  strat.side           = meta.side;
+  strat.classification = meta.classification;
+
+  // Return To Expiry (replaces annualizedReturn as primary metric)
+  strat.returnToExpiry = strat.capitalRequired > 0
+    ? (strat.maxProfit / strat.capitalRequired) * 100 : 0;
+
+  // Hold-to-Expiry metrics
+  strat.minExpiryValue = -strat.maxLoss;
+  strat.maxExpiryValue = strat.maxProfit; // Infinity for Long legs noted in UI
+
+  // Min leg volume/value for filtering
+  const legs = strat.longLeg ? [strat.longLeg, strat.shortLeg].filter(Boolean) : [strat.leg].filter(Boolean);
+  strat.minLegVolume = legs.length ? Math.min(...legs.map(l => l?.volume ?? 0)) : 0;
+  strat.minLegValue  = legs.length ? Math.min(...legs.map(l => l?.value  ?? 0)) : 0;
+
+  // Score (uses S.rankWeights)
+  strat.score = scoreStrategy(strat);
+
+  // Opportunity labels
+  strat.oppLabels = opportunityLabel(strat);
+
+  return strat;
+}
+
+// ── APPLY PIPELINE  (V3-A) ────────────────────────────────
+function applyPipeline(strategies) {
+  let list = [...strategies];
+  const f = S.advFilters;
+  if (S.mode === 'buyer')  list = list.filter(s => s.side === 'buy');
+  if (S.mode === 'seller') list = list.filter(s => s.side === 'sell');
+  if (f.watchlistOnly && S.watchlist.size > 0)
+    list = list.filter(s => S.watchlist.has(s.symbol));
+  if (f.strategyType)  list = list.filter(s => s.type === f.strategyType);
+  if (f.classification) list = list.filter(s => s.classification === f.classification);
+  const symF = document.getElementById('rSymF')?.value;
+  if (symF) list = list.filter(s => s.symbol === symF);
+  if (f.minProb   > 0) list = list.filter(s => s.pop != null && s.pop >= f.minProb);
+  if (f.minLiq    > 0) list = list.filter(s => s.liquidityScore >= f.minLiq);
+  if (f.minReturn > 0) list = list.filter(s => s.returnToExpiry >= f.minReturn);
+  if (f.maxLoss  != null) list = list.filter(s => s.maxLoss <= f.maxLoss);
+  if (f.minVolume > 0) list = list.filter(s => s.minLegVolume >= f.minVolume);
+  if (f.minValue  > 0) list = list.filter(s => s.minLegValue  >= f.minValue);
+  list = list.filter(s => s.dte >= f.dteMin && s.dte <= f.dteMax);
+  const { key, dir } = S.resultSort;
+  list.sort((a,b) => {
+    const av = a[key] ?? -Infinity, bv = b[key] ?? -Infinity;
+    return typeof av === 'string' ? av.localeCompare(bv)*dir : (av-bv)*dir;
+  });
+  return list;
+}
+
+function recomputeScores() {
+  S.strategies.forEach(s => { s.score = scoreStrategy(s); s.oppLabels = opportunityLabel(s); });
+}
+
+function runScan() {
+  S.strategies = [];
+  S.warnings   = [];
+  const symbols = getSymbols();
+  for (const sym of symbols) {
+    if (!S.symbolPrices[sym])
+      S.warnings.push({ row:`نماد ${sym}`, msg:'قیمت جاری وارد نشده — HTE و فیلتر فاصله استرایک ممکن است دقیق نباشد' });
+  }
+  for (const sym of symbols) {
+    const calls   = S.contracts.filter(c=>c.baseSymbol===sym&&c.type==='call').sort((a,b)=>a.strike-b.strike);
+    const puts    = S.contracts.filter(c=>c.baseSymbol===sym&&c.type==='put') .sort((a,b)=>b.strike-a.strike);
+    const putsAsc = [...puts].sort((a,b)=>a.strike-b.strike);
+    for (let i=0;i<calls.length;i++) for (let j=i+1;j<calls.length;j++) {
+      const s=finalize(calcBullCallSpread(calls[i],calls[j])); if(s) S.strategies.push(s);
+    }
+    for (let i=0;i<puts.length;i++) for (let j=i+1;j<puts.length;j++) {
+      const s=finalize(calcBearPutSpread(puts[i],puts[j])); if(s) S.strategies.push(s);
+    }
+    for (let i=0;i<putsAsc.length;i++) for (let j=i+1;j<putsAsc.length;j++) {
+      const s=finalize(calcBullPutCredit(putsAsc[j],putsAsc[i])); if(s) S.strategies.push(s);
+    }
+    for (let i=0;i<calls.length;i++) for (let j=i+1;j<calls.length;j++) {
+      const s=finalize(calcBearCallCredit(calls[i],calls[j])); if(s) S.strategies.push(s);
+    }
+    // Calendar Spread (سررسید متفاوت، استرایک یکسان)
+    for (let i=0;i<calls.length;i++) for (let j=0;j<calls.length;j++) {
+      if (i===j) continue;
+      const s=finalize(calcCalendarSpread(calls[i],calls[j],'call')); if(s) S.strategies.push(s);
+    }
+    for (let i=0;i<puts.length;i++) for (let j=0;j<puts.length;j++) {
+      if (i===j) continue;
+      const s=finalize(calcCalendarSpread(puts[i],puts[j],'put')); if(s) S.strategies.push(s);
+    }
+    // Diagonal Spread (سررسید متفاوت، استرایک متفاوت)
+    for (let i=0;i<calls.length;i++) for (let j=0;j<calls.length;j++) {
+      if (i===j) continue;
+      const s=finalize(calcDiagonalSpread(calls[i],calls[j],'call')); if(s) S.strategies.push(s);
+    }
+    for (let i=0;i<puts.length;i++) for (let j=0;j<puts.length;j++) {
+      if (i===j) continue;
+      const s=finalize(calcDiagonalSpread(puts[i],puts[j],'put')); if(s) S.strategies.push(s);
+    }
+    // Long Call / Long Put حذف شد (V3-A-3)
+  }
+  S.strategies.sort((a,b) => b.score - a.score);
+  renderWarnings();
+  toast(`${S.strategies.length} استراتژی شناسایی شد`, 'ok');
+  updateSummary();
+  renderResults();
+  renderDashboard();
+  renderWatchlistResults();
+  updateResultSymFilter();
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 6 — FILE HANDLING
+// ═══════════════════════════════════════════════════════════
+
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('over'); }
+function onDragLeave()  { document.getElementById('dropZone').classList.remove('over'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('over');
+  handleFiles(e.dataTransfer.files);
+}
+
+/* triggerFilePicker: سازگار با اندروید کروم، iOS سافاری، دسکتاپ */
+function triggerFilePicker() {
+  if (typeof XLSX === 'undefined') {
+    toast('کتابخانه XLSX لود نشده — به اینترنت وصل شوید و صفحه را رفرش کنید', 'err');
+    document.getElementById('xlsxWarning').style.display = 'block';
+    return;
+  }
+  // reset value تا انتخاب همان فایل دوباره هم trigger بشه
+  const inp = document.getElementById('fileIn');
+  inp.value = '';
+  inp.click();
+}
+
+async function handleFiles(files) {
+  if (!files || !files.length) return;
+  const pw = document.getElementById('progWrap');
+  const pb = document.getElementById('progBar');
+  const pt = document.getElementById('progTxt');
+  pw.style.display = 'block';
+  S.warnings = [];   // V2: پاک کردن هشدارهای قبلی
+
+  let done = 0;
+  for (const file of files) {
+    pt.textContent = `پردازش: ${file.name}`;
+    try {
+      const cs = await parseFile(file);
+      cs.forEach(c => S.contracts.push(c));
+      addChip(file.name, cs.length);
+      addFileStats(file.name, cs);
+      toast(`${file.name}: ${cs.length} قرارداد بارگذاری شد`, 'ok');
+    } catch (err) {
+      toast(`خطا در ${file.name}: ${err.message}`, 'err');
+    }
+    done++;
+    pb.style.width = (done / files.length * 100) + '%';
+  }
+
+  setTimeout(() => { pw.style.display = 'none'; pb.style.width = '0%'; }, 800);
+  renderWarnings();
+  refreshAll();
+}
+
+/**
+ * FIX: حذف چیپ فایل باید قراردادهای همان فایل را نیز از S.contracts حذف کند
+ * (قبلاً فقط چیپ از DOM حذف می‌شد و قراردادها در state باقی می‌ماندند)
+ */
+function addChip(name, count) {
+  const el = document.createElement('div');
+  el.className = 'chip';
+  el.dataset.filename = name;
+  el.innerHTML = `<span style="font-size:15px">📄</span>
+    <span class="chip-name">${name}</span>
+    <span class="chip-meta">${count} قرارداد</span>
+    <span class="chip-del" onclick="removeFile(this)" title="حذف فایل و قراردادهای آن">✕</span>`;
+  document.getElementById('chipList').appendChild(el);
+}
+
+function removeFile(btnEl) {
+  const chip = btnEl.closest('.chip');
+  const filename = chip.dataset.filename;
+
+  const before = S.contracts.length;
+  S.contracts = S.contracts.filter(c => c.source !== filename);
+  const removed = before - S.contracts.length;
+
+  chip.remove();
+
+  // حذف بلوک آمار همین فایل از fileStats
+  document.querySelectorAll('#fileStats > div').forEach(div => {
+    if (div.dataset.filename === filename) div.remove();
+  });
+
+  toast(`${filename}: ${removed} قرارداد حذف شد`, 'ok');
+  refreshAll();
+}
+
+function addFileStats(filename, contracts) {
+  const calls = contracts.filter(c => c.type === 'call').length;
+  const puts  = contracts.filter(c => c.type === 'put').length;
+  const syms  = [...new Set(contracts.map(c => c.baseSymbol))].join('، ');
+  const dte   = contracts.length ? Math.max(...contracts.map(c => c.dte)) : '—';
+  const el = document.createElement('div');
+  el.dataset.filename = filename;
+  el.style.cssText = 'margin-top:6px;font-size:11px;color:var(--t2);padding:6px 10px;' +
+    'background:var(--bg1);border:1px solid var(--bdr2);border-radius:6px';
+  el.innerHTML = `<strong>${filename}</strong> — 
+    نمادها: <span style="color:var(--t1)">${syms}</span> &nbsp;|&nbsp; 
+    Call: <span class="pos">${calls}</span> &nbsp;|&nbsp; 
+    Put: <span class="neg">${puts}</span> &nbsp;|&nbsp; 
+    حداکثر روز: ${dte}`;
+  document.getElementById('fileStats').appendChild(el);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 7 — MANUAL INPUT
+// ═══════════════════════════════════════════════════════════
+
+function addManual() {
+  let sym    = document.getElementById('mSym').value.trim();
+  const type   = document.getElementById('mType').value;
+  const strike = toNum(document.getElementById('mStrike').value);
+  const prem   = toNum(document.getElementById('mPrem').value);
+  const dte    = toNum(document.getElementById('mDte').value);
+
+  if (!sym)     { toast('نماد پایه را وارد کنید', 'err'); return; }
+  if (strike == null) { toast('قیمت اعمال را وارد کنید', 'err'); return; }
+  if (prem   == null) { toast('پریمیوم را وارد کنید', 'err'); return; }
+  if (dte    == null || dte < 1) { toast('روز تا سررسید را وارد کنید', 'err'); return; }
+
+  // اگه کاربر ض یا ط اول نماد نوشت، حذف کن — نماد پایه خالص می‌خوایم
+  if (sym.startsWith('ض') || sym.startsWith('ط')) sym = sym.slice(1);
+
+  const bid   = toNum(document.getElementById('mBid').value)   ?? prem;
+  const ask   = toNum(document.getElementById('mAsk').value)   ?? prem;
+  const delta = toNum(document.getElementById('mDelta').value);
+  const vol   = toNum(document.getElementById('mVol').value)   ?? 0;
+  const val   = toNum(document.getElementById('mVal').value)   ?? 0;
+
+  S.contracts.push({
+    id:          uid(),
+    symbol:      sym + (type === 'call' ? 'C' : 'P') + strike,
+    baseSymbol:  sym,
+    type,
+    strike,
+    premium:     prem,
+    bid,
+    ask,
+    delta:       delta != null && !isNaN(delta) ? delta : null,
+    dte,
+    volume:      vol,
+    value:       val,
+    source:      'دستی',
+  });
+
+  clearManual();
+  toast('قرارداد افزوده شد', 'ok');
+  refreshAll();
+  goTab('contracts');
+}
+
+function clearManual() {
+  ['mSym','mStrike','mPrem','mDte','mBid','mAsk','mDelta','mVol','mVal']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('mType').value = 'call';
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 8 — CONTRACT TABLE
+// ═══════════════════════════════════════════════════════════
+
+let _sk = null, _sd = 1;
+function sortBy(key) {
+  if (_sk === key) _sd = -_sd; else { _sk = key; _sd = 1; }
+  S.contracts.sort((a, b) => {
+    const va = a[key] ?? '';
+    const vb = b[key] ?? '';
+    if (typeof va === 'string') return va.localeCompare(vb) * _sd;
+    return (va - vb) * _sd;
+  });
+  renderContracts();
+}
+
+function renderContracts() {
+  const search = document.getElementById('cSearch').value.toLowerCase();
+  const typeF  = document.getElementById('cTypeF').value;
+  const symF   = document.getElementById('cSymF').value;
+
+  let list = S.contracts;
+  if (search) list = list.filter(c =>
+    c.symbol.toLowerCase().includes(search) ||
+    c.baseSymbol.toLowerCase().includes(search));
+  if (typeF) list = list.filter(c => c.type === typeF);
+  if (symF)  list = list.filter(c => c.baseSymbol === symF);
+
+  const tbody = document.getElementById('cBody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="14" class="no-data">قراردادی یافت نشد</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.map((c, i) => {
+    const liq = liqScore(c);
+    const barColor = liq > 60 ? 'var(--grn)' : liq > 30 ? 'var(--ylw)' : 'var(--red)';
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><strong>${c.baseSymbol}</strong></td>
+      <td style="font-size:11px;color:var(--t2)">${c.symbol}</td>
+      <td><span class="tag tag-${c.type}">${c.type.toUpperCase()}</span></td>
+      <td>${fmt(c.strike)}</td>
+      <td>${fmt(c.premium)}</td>
+      <td>${fmt(c.bid)}</td>
+      <td>${fmt(c.ask)}</td>
+      <td>${c.delta != null ? c.delta.toFixed(2) : '—'}</td>
+      <td>${c.dte}</td>
+      <td>${fmt(c.volume)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span>${liq}</span>
+          <div class="sbar" style="width:45px">
+            <div class="sfill" style="width:${liq}%;background:${barColor}"></div>
+          </div>
+        </div>
+      </td>
+      <td><span style="font-size:10px;color:var(--t3)">${c.source}</span></td>
+      <td>
+        <div style="display:flex;gap:3px">
+          <button class="btn btn-sm btn-icon" onclick="openEdit('${c.id}')" title="ویرایش">✏️</button>
+          <button class="btn btn-sm btn-icon" onclick="copyC('${c.id}')" title="کپی">📋</button>
+          <button class="btn btn-sm btn-icon" onclick="delC('${c.id}')"
+            title="حذف" style="color:var(--red)">🗑️</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openEdit(id) {
+  const c = S.contracts.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('eid').value    = id;
+  document.getElementById('eSym').value   = c.baseSymbol;
+  document.getElementById('eType').value  = c.type;
+  document.getElementById('eStrike').value = c.strike;
+  document.getElementById('ePrem').value  = c.premium;
+  document.getElementById('eDte').value   = c.dte;
+  document.getElementById('eBid').value   = c.bid;
+  document.getElementById('eAsk').value   = c.ask;
+  document.getElementById('eDelta').value = c.delta ?? '';
+  document.getElementById('eVol').value   = c.volume;
+  document.getElementById('eVal').value   = c.value;
+  openModal('editModal');
+}
+
+function saveEdit() {
+  const id  = document.getElementById('eid').value;
+  const idx = S.contracts.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const c = S.contracts[idx];
+  c.baseSymbol = document.getElementById('eSym').value.trim();
+  c.type    = document.getElementById('eType').value;
+  c.strike  = toNum(document.getElementById('eStrike').value) ?? c.strike;
+  c.premium = toNum(document.getElementById('ePrem').value)   ?? c.premium;
+  c.dte     = toNum(document.getElementById('eDte').value)    ?? c.dte;
+  c.bid     = toNum(document.getElementById('eBid').value)    ?? 0;
+  c.ask     = toNum(document.getElementById('eAsk').value)    ?? 0;
+  c.delta   = toNum(document.getElementById('eDelta').value);
+  c.volume  = toNum(document.getElementById('eVol').value)    ?? 0;
+  c.value   = toNum(document.getElementById('eVal').value)    ?? 0;
+  closeModal('editModal');
+  toast('قرارداد ذخیره شد', 'ok');
+  refreshAll();
+}
+
+function copyC(id) {
+  const c = S.contracts.find(x => x.id === id);
+  if (!c) return;
+  S.contracts.push({ ...c, id: uid(), source: 'کپی' });
+  toast('کپی شد', 'ok');
+  refreshAll();
+}
+
+function delC(id) {
+  S.contracts = S.contracts.filter(x => x.id !== id);
+  toast('حذف شد', 'ok');
+  refreshAll();
+}
+
+function clearAll() {
+  if (!confirm('همه قراردادها حذف شوند؟')) return;
+  S.contracts = [];
+  S.strategies = [];
+  document.getElementById('chipList').innerHTML = '';
+  document.getElementById('fileStats').innerHTML = '';
+  refreshAll();
+  toast('همه قراردادها پاک شدند', 'ok');
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 9 — RESULTS TABLE  (V3-A)
+// ═══════════════════════════════════════════════════════════
+
+const STRAT_LABELS = {
+  bull_call_spread:'Bull Call Spread', bear_put_spread:'Bear Put Spread',
+  bull_put_credit:'Bull Put Credit',   bear_call_credit:'Bear Call Credit',
+  call_calendar:'Call Calendar',       put_calendar:'Put Calendar',
+  call_diagonal:'Call Diagonal',       put_diagonal:'Put Diagonal',
+  long_call:'Long Call',               long_put:'Long Put',
+};
+
+function setSortKey(key) {
+  if (S.resultSort.key === key) S.resultSort.dir *= -1;
+  else { S.resultSort.key = key; S.resultSort.dir = -1; }
+  // Update header indicators
+  document.querySelectorAll('th[id^="sh-"]').forEach(th => {
+    th.classList.remove('sort-asc','sort-desc');
+  });
+  const th = document.getElementById(`sh-${key}`);
+  if (th) th.classList.add(S.resultSort.dir === 1 ? 'sort-asc' : 'sort-desc');
+  renderResults();
+}
+
+function readAdvFilters() {
+  const f = S.advFilters;
+  f.strategyType  = document.getElementById('rTypeF')?.value || '';
+  f.classification= document.getElementById('rClassF')?.value || '';
+  f.minProb       = toNum(document.getElementById('rMinProb')?.value) ?? 0;
+  f.minLiq        = toNum(document.getElementById('rMinLiq')?.value)  ?? 0;
+  f.minReturn     = toNum(document.getElementById('rMinRet')?.value)  ?? 0;
+  f.maxLoss       = toNum(document.getElementById('rMaxRisk')?.value);
+  f.minVolume     = toNum(document.getElementById('rMinVol')?.value)  ?? 0;
+  f.minValue      = toNum(document.getElementById('rMinVal')?.value)  ?? 0;
+  f.dteMin        = toNum(document.getElementById('rDteMin')?.value)  ?? 0;
+  f.dteMax        = toNum(document.getElementById('rDteMax')?.value)  ?? 9999;
+}
+
+function renderResults() {
+  readAdvFilters();
+  const list = applyPipeline(S.strategies);
+  document.getElementById('rCount').textContent = `${list.length} نتیجه`;
+
+  const tbody = document.getElementById('rBody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="20" class="no-data">نتیجه‌ای یافت نشد — اسکن را اجرا کنید</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = list.slice(0, 300).map((s, i) => {
+    const rankEl   = i < 3
+      ? `<span class="rank ${i===0?'r1':i===1?'r2':'r3'}">${i+1}</span>`
+      : `<span style="color:var(--t3);font-size:11px">${i+1}</span>`;
+    const scoreClr = s.score>70?'var(--grn)':s.score>40?'var(--ylw)':'var(--t2)';
+    const popClr   = s.pop==null?'var(--t3)':s.pop>=60?'var(--grn)':s.pop>=40?'var(--ylw)':'var(--red)';
+    const sideTag  = s.side==='buy'
+      ? '<span class="tag tag-bull" style="font-size:10px">📈 خریدار</span>'
+      : '<span class="tag tag-bear" style="font-size:10px">📉 فروشنده</span>';
+    const CLS_TAG_MAP = {
+      SINGLE:   { cls:'tag-single',   label:'Single'   },
+      VERTICAL: { cls:'tag-vertical', label:'Vertical' },
+      CALENDAR: { cls:'tag-vertical', label:'Calendar' },
+      DIAGONAL: { cls:'tag-vertical', label:'Diagonal' },
+    };
+    const clsInfo = CLS_TAG_MAP[s.classification] || CLS_TAG_MAP.VERTICAL;
+    const clsTag  = `<span class="tag ${clsInfo.cls}" style="font-size:10px">${clsInfo.label}</span>`;
+    const rte = s.returnToExpiry;
+    const hteNote = s.isHteEstimate ? '<span class="hte-badge" title="بر اساس فرض ۵۰٪ تغییر قیمت">HTE*</span>' : '';
+    const longSym  = s.longLeg?.symbol  ?? s.leg?.symbol ?? '—';
+    const shortSym = s.shortLeg?.symbol ?? '—';
+    const oppHtml  = (s.oppLabels||[]).map(l=>
+      `<span class="opp-label ${l.cls}">${l.text}</span>`).join(' ');
+
+    return `<tr>
+      <td>${rankEl}</td>
+      <td><strong>${s.symbol}</strong></td>
+      <td><span class="tag tag-${s.direction==='bullish'?'bull':'bear'}" style="font-size:10px">${STRAT_LABELS[s.type]||s.type}</span></td>
+      <td>${clsTag}</td>
+      <td>${sideTag}</td>
+      <td style="font-size:10px;color:var(--t2)" title="${longSym}">${longSym.length>12?longSym.slice(0,12)+'…':longSym}</td>
+      <td style="font-size:10px;color:var(--t2)" title="${shortSym}">${shortSym==='—'?'—':shortSym.length>12?shortSym.slice(0,12)+'…':shortSym}</td>
+      <td style="font-size:11px">${s.dte} روز</td>
+      <td style="font-size:11px;color:${s.dteDiff>0?'var(--ylw)':'var(--t3)'}">${s.dteDiff}</td>
+      <td>${fmt(s.capitalRequired)}</td>
+      <td class="pos">${fmt(s.maxProfit)}${hteNote}</td>
+      <td class="neg">${fmt(s.maxLoss)}</td>
+      <td>${fmt(s.breakeven)}</td>
+      <td>${(s.riskReward||0).toFixed(2)}</td>
+      <td class="${rte>=0?'pos':'neg'}">${fmt(rte,1)}٪</td>
+      <td style="color:${popClr};font-weight:600">${s.pop!=null?s.pop+'٪':'—'}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span>${s.liquidityScore}</span>
+          <div class="sbar" style="width:30px"><div class="sfill" style="width:${s.liquidityScore}%;background:var(--blu)"></div></div>
+        </div>
+      </td>
+      <td>
+        <span style="font-weight:800;color:${scoreClr}">${s.score}</span>
+        <div class="sbar" style="width:30px;margin-top:2px"><div class="sfill" style="width:${s.score}%;background:${scoreClr}"></div></div>
+      </td>
+      <td>${oppHtml||'—'}</td>
+      <td><button class="btn btn-sm" onclick="showDetail('${s.id}')">جزئیات</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function showDetail(id) {
+  const s = S.strategies.find(x => x.id === id);
+  if (!s) return;
+
+  document.getElementById('detailTitle').textContent =
+    `${STRAT_LABELS[s.type]} — ${s.symbol}`;
+
+  const pf  = s.maxLoss > 0 ? (s.maxProfit / s.maxLoss).toFixed(2) : '∞';
+  const beD = beDistPct(s);
+  const popClr = s.pop == null ? 'var(--t3)' : s.pop >= 60 ? 'var(--grn)' : s.pop >= 40 ? 'var(--ylw)' : 'var(--red)';
+
+  // امتیاز breakdown
+  const s_ret = retScore(s.annualizedReturn);
+  const s_liq = s.liquidityScore;
+  const s_be  = beDistScore(s);
+  const s_rr  = rrScore(s.riskReward);
+  const popRow = s.pop != null
+    ? `۴۰٪ احتمال (${s.pop}) + ۲۵٪ نقدشوندگی (${Math.round(s_liq)}) + ۲۰٪ بازده (${Math.round(s_ret)}) + ۱۰٪ BE (${Math.round(s_be)}) + ۵٪ R/R (${Math.round(s_rr)})`
+    : `pop=null → توزیع وزن: ۳۶٪ نقدشوندگی (${Math.round(s_liq)}) + ۳۴٪ بازده (${Math.round(s_ret)}) + ۲۰٪ BE (${Math.round(s_be)}) + ۱۰٪ R/R (${Math.round(s_rr)})`;
+
+  // ── جدول پاها: برای Single (Long Call/Put) فقط یک ردیف ──
+  const isSingle = s.classification === 'SINGLE';
+  const legsHtml = isSingle ? `
+    <tr>
+      <td><span style="color:var(--grn);font-weight:700">خرید</span></td>
+      <td>${s.longLeg.symbol}</td>
+      <td><span class="tag tag-${s.longLeg.type}">${s.longLeg.type.toUpperCase()}</span></td>
+      <td>${fmt(s.longLeg.strike)}</td><td>${fmt(s.longLeg.premium)}</td>
+      <td>${s.longLeg.dte}</td>
+      <td>${s.longLeg.delta!=null?s.longLeg.delta.toFixed(2):'—'}</td>
+      <td>${liqScore(s.longLeg)}</td>
+    </tr>
+  ` : `
+    <tr>
+      <td><span style="color:var(--grn);font-weight:700">خرید</span></td>
+      <td>${s.longLeg.symbol}</td>
+      <td><span class="tag tag-${s.longLeg.type}">${s.longLeg.type.toUpperCase()}</span></td>
+      <td>${fmt(s.longLeg.strike)}</td><td>${fmt(s.longLeg.premium)}</td>
+      <td>${s.longLeg.dte}</td>
+      <td>${s.longLeg.delta!=null?s.longLeg.delta.toFixed(2):'—'}</td>
+      <td>${liqScore(s.longLeg)}</td>
+    </tr>
+    <tr>
+      <td><span style="color:var(--red);font-weight:700">فروش</span></td>
+      <td>${s.shortLeg.symbol}</td>
+      <td><span class="tag tag-${s.shortLeg.type}">${s.shortLeg.type.toUpperCase()}</span></td>
+      <td>${fmt(s.shortLeg.strike)}</td><td>${fmt(s.shortLeg.premium)}</td>
+      <td>${s.shortLeg.dte}</td>
+      <td>${s.shortLeg.delta!=null?s.shortLeg.delta.toFixed(2):'—'}</td>
+      <td>${liqScore(s.shortLeg)}</td>
+    </tr>
+  `;
+
+  // نکته HTE برای Single / Calendar
+  const hteNote = s.isHteEstimate
+    ? `<div class="warn-box" style="margin-top:8px"><summary>⚠️ حداکثر سود تخمینی (HTE)</summary>
+       <p style="margin-top:5px;font-size:11px;color:var(--t2)">
+       برای Long Call/Put، حداکثر سود نظری بی‌نهایت است. عدد نمایش‌داده‌شده بر اساس فرض
+       ${Math.round(HTE_PRICE_RANGE*100)}٪ تغییر قیمت سهم محاسبه شده و <strong>تضمین‌شده نیست</strong>.
+       </p></div>`
+    : s.isCalendarEstimate
+    ? `<div class="warn-box" style="margin-top:8px">⚠️ <strong>حداکثر سود تخمینی:</strong>
+       <span style="font-size:11px;color:var(--t2)">
+       در Calendar/Diagonal Spread، حداکثر سود دقیق به IV و قیمت سهم در سررسید پای نزدیک بستگی دارد.
+       عدد نمایش‌داده‌شده برابر پریمیوم پای فروخته‌شده است و <strong>تضمین‌شده نیست</strong>.
+       فاصله سررسید: <strong>${s.dteDiff} روز</strong>
+       </span></div>`
+    : '';
+
+  document.getElementById('detailBody').innerHTML = `
+    <div class="g4" style="margin-bottom:12px">
+      <div class="stat grn">
+        <div class="stat-lbl">حداکثر سود${s.isHteEstimate||s.isCalendarEstimate?' *تخمینی':''}</div>
+        <div class="stat-val">${fmt(s.maxProfit)}</div>
+        <div class="stat-sub">${fmt(s.maxProfit/CONTRACT_SIZE)} هر سهم</div>
+      </div>
+      <div class="stat red">
+        <div class="stat-lbl">حداکثر زیان</div>
+        <div class="stat-val">${fmt(s.maxLoss)}</div>
+        <div class="stat-sub">سرمایه در ریسک</div>
+      </div>
+      <div class="stat blu">
+        <div class="stat-lbl">سربه‌سر</div>
+        <div class="stat-val">${fmt(s.breakeven)}</div>
+        <div class="stat-sub">${beD!=null?fmtPct(beD)+' از قیمت جاری':'قیمت جاری وارد نشده'}</div>
+      </div>
+      <div class="stat gld">
+        <div class="stat-lbl">امتیاز</div>
+        <div class="stat-val">${s.score}</div>
+        <div class="stat-sub">از ۱۰۰</div>
+      </div>
+    </div>
+    <div class="g4" style="margin-bottom:12px">
+      <div class="stat blu">
+        <div class="stat-lbl">بازده در ریسک</div>
+        <div class="stat-val">${fmtPct(s.returnOnRisk)}</div>
+      </div>
+      <div class="stat grn">
+        <div class="stat-lbl">بازده سالانه (Compound)</div>
+        <div class="stat-val">${fmtPct(s.annualizedReturn)}</div>
+        <div class="stat-sub">${s.dte} روز | ∆DTE=${s.dteDiff}</div>
+      </div>
+      <div class="stat blu">
+        <div class="stat-lbl">R/R</div>
+        <div class="stat-val">${pf}</div>
+        <div class="stat-sub">سود/زیان</div>
+      </div>
+      <div class="stat" style="border-right:3px solid ${popClr}">
+        <div class="stat-lbl">احتمال موفقیت</div>
+        <div class="stat-val" style="color:${popClr}">${s.pop!=null?s.pop+'٪':'—'}</div>
+        <div class="stat-sub">${s.pop==null?'delta وارد نشده':'تقریب از delta'}</div>
+      </div>
+    </div>
+    ${hteNote}
+    <div style="margin-bottom:10px;margin-top:${hteNote?'10px':'0'}">
+      <div class="card-title" style="margin-bottom:6px">پاهای استراتژی</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>پا</th><th>نماد</th><th>نوع</th><th>اعمال</th><th>پریمیوم</th><th>DTE</th><th>Delta</th><th>نقدشوندگی</th></tr>
+          </thead>
+          <tbody>${legsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--t3);padding:8px;background:var(--bg1);
+      border-radius:var(--r);border:1px solid var(--bdr2)">
+      <strong>فرمول V2:</strong> ${popRow} = <strong style="color:var(--t1)">${s.score}</strong>
+      &nbsp;|&nbsp; ضریب: ${CONTRACT_SIZE.toLocaleString('en-US')} سهم
+    </div>
+    <div style="margin-top:8px;font-size:11px;font-weight:600;color:var(--t2)">📈 نمودار سود/زیان در سررسید</div>
+  `;
+
+  openModal('detailModal');
+  // رسم نمودار بعد از نمایش modal
+  setTimeout(() => drawPayoffChart(s), 50);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 10b — PAYOFF CHART  (NEW-4)
+//  از calcPayoff() مرکزی استفاده می‌کند
+// ═══════════════════════════════════════════════════════════
+
+function drawPayoffChart(s) {
+  const canvas = document.getElementById('payoffCanvas');
+  if (!canvas) return;
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+
+  // محدوده قیمت: برای Single از strike استفاده می‌کنیم
+  const refStrike = s.shortLeg
+    ? (s.longLeg.strike + s.shortLeg.strike) / 2
+    : s.longLeg.strike;
+  const lo = refStrike * 0.60;
+  const hi = refStrike * 1.40;
+  const STEPS = 120;
+
+  const pts = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const price = lo + (hi - lo) * i / STEPS;
+    pts.push({ x: price, y: calcPayoff(s, price) });
+  }
+
+  const W = canvas.offsetWidth || 600;
+  const H = 180;
+  canvas.width  = W;
+  canvas.height = H;
+
+  const maxY  = Math.max(...pts.map(p => p.y), 1);
+  const minY  = Math.min(...pts.map(p => p.y), -1);
+  const rangeY = maxY - minY || 1;
+  const padL = 62, padR = 14, padT = 14, padB = 28;
+
+  const cx = x => padL + (x - lo) / (hi - lo) * (W - padL - padR);
+  const cy = y => H - padB - (y - minY) / rangeY * (H - padT - padB);
+  const zeroY = cy(0);
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = isDark ? '#161b22' : '#f6f8fa';
+  ctx.fillRect(0, 0, W, H);
+
+  // grid lines
+  ctx.strokeStyle = isDark ? '#21262d' : '#e8ecef';
+  ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(t => {
+    const gy = padT + t * (H - padT - padB);
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+  });
+
+  // zero line
+  ctx.strokeStyle = isDark ? '#484f58' : '#afb8c1';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(W - padR, zeroY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // current price line
+  const sp = S.symbolPrices[s.symbol];
+  if (sp && sp >= lo && sp <= hi) {
+    const spx = cx(sp);
+    ctx.strokeStyle = '#58a6ff';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(spx, padT); ctx.lineTo(spx, H - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#58a6ff';
+    ctx.font = '9px Tahoma';
+    ctx.fillText('جاری', spx + 3, padT + 10);
+  }
+
+  // fill area
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(cx(p.x), cy(p.y)) : ctx.lineTo(cx(p.x), cy(p.y)));
+  ctx.lineTo(cx(pts[pts.length-1].x), zeroY);
+  ctx.lineTo(cx(pts[0].x), zeroY);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(63,185,80,0.10)';
+  ctx.fill();
+
+  // payoff line
+  ctx.beginPath();
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(cx(p.x), cy(p.y)) : ctx.lineTo(cx(p.x), cy(p.y)));
+  ctx.strokeStyle = '#3fb950';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Y labels
+  ctx.fillStyle = isDark ? '#8b949e' : '#656d76';
+  ctx.font = '9px Tahoma';
+  ctx.textAlign = 'right';
+  ctx.fillText(fmt(maxY), padL - 3, padT + 6);
+  ctx.fillText('0', padL - 3, zeroY + 4);
+  ctx.fillText(fmt(minY), padL - 3, H - padB);
+
+  // X labels
+  ctx.textAlign = 'center';
+  ctx.fillText(fmt(lo), padL, H - 4);
+  ctx.fillText(fmt(refStrike), cx(refStrike), H - 4);
+  ctx.fillText(fmt(hi), W - padR, H - 4);
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 11 — SYMBOL PRICES
+// ═══════════════════════════════════════════════════════════
+
+function renderSymPrices() {
+  const syms = getSymbols();
+  const area = document.getElementById('symPriceArea');
+  if (!syms.length) {
+    area.innerHTML = '<p style="color:var(--t3);font-size:12px">پس از بارگذاری داده، نمادها اینجا نمایش داده می‌شوند.</p>';
+    return;
+  }
+  area.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:8px">` +
+    syms.map(sym => `
+      <div class="sym-price-row">
+        <span class="sym-name">${sym}</span>
+        <input type="number" min="0"
+               value="${S.symbolPrices[sym] ?? ''}"
+               placeholder="قیمت جاری"
+               onchange="setPrice('${sym}', this.value)"
+               title="قیمت جاری سهم ${sym} به ریال">
+        <span class="unit">ریال</span>
+      </div>
+    `).join('') +
+    `</div>
+    <p style="font-size:11px;color:var(--t3);margin-top:8px">
+      ⚠️ پس از وارد کردن قیمت‌ها، دکمه «اسکن کامل» را مجدد بزنید.
+    </p>`;
+}
+
+function setPrice(sym, val) {
+  const v = parseFloat(val);
+  if (!isNaN(v) && v > 0) S.symbolPrices[sym] = v;
+  else delete S.symbolPrices[sym];
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 11b — WARNINGS PANEL  (NEW-7)
+// ═══════════════════════════════════════════════════════════
+
+function renderWarnings() {
+  const area = document.getElementById('warningsArea');
+  if (!area) return;
+  if (!S.warnings.length) { area.innerHTML = ''; return; }
+
+  area.innerHTML = `
+    <details class="warn-box" open>
+      <summary>هشدارها (${S.warnings.length} مورد)</summary>
+      <div style="margin-top:8px;max-height:160px;overflow-y:auto">
+        ${S.warnings.map(w =>
+          `<div class="warn-item">⚠️ <strong>${w.row}:</strong> ${w.msg}</div>`
+        ).join('')}
+      </div>
+    </details>`;
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 12 — EXPORT  (V2: ستون‌های جدید)
+// ═══════════════════════════════════════════════════════════
+
+function exportCSV() {
+  if (!S.strategies.length) { toast('استراتژی‌ای برای خروجی وجود ندارد', 'err'); return; }
+
+  const header = [
+    'رتبه','نماد','استراتژی','نوع','جهت',
+    'نماد خرید','نماد فروش','DTE','∆DTE',
+    'سرمایه لازم','حداکثر سود','حداکثر زیان',
+    'سربه‌سر','نسبت R/R','بازده٪','بازده سالانه٪',
+    'احتمال موفقیت٪','نقدشوندگی','امتیاز',
+  ].join(',');
+
+  const rows = S.strategies.map((s, i) => [
+    i + 1,
+    s.symbol,
+    STRAT_LABELS[s.type],
+    s.nature,
+    s.direction === 'bullish' ? 'صعودی' : 'نزولی',
+    s.longLeg.symbol,
+    s.shortLeg ? s.shortLeg.symbol : '—',
+    s.dte,
+    s.dteDiff,
+    s.capitalRequired,
+    s.maxProfit,
+    s.maxLoss,
+    s.breakeven.toFixed(0),
+    s.riskReward.toFixed(2),
+    s.returnOnRisk.toFixed(1),
+    s.annualizedReturn.toFixed(1),
+    s.pop ?? '',
+    s.liquidityScore,
+    s.score,
+  ].join(',')).join('\n');
+
+  const blob = new Blob(['\uFEFF' + header + '\n' + rows], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'options-v2-strategies.csv';
+  a.click();
+  toast('CSV دانلود شد', 'ok');
+}
+
+
+// ═══════════════════════════════════════════════════════════
+//  MODULE 13 — UI HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function goTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const pane = document.getElementById('tab-' + id);
+  const tab  = document.querySelector(`[data-tab="${id}"]`);
+  if (pane) pane.classList.add('active');
+  if (tab)  tab.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'watchlist') renderWatchlistResults();
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// بستن مدال با کلیک روی پس‌زمینه
+document.querySelectorAll('.modal-bg').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// Esc برای بستن مدال
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape')
+    document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+});
+
+function toast(msg, type = 'ok') {
+  const box = document.getElementById('toastBox');
+  const el  = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='ok'?'✅':type==='err'?'❌':'ℹ️'}</span><span>${msg}</span>`;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'tout .3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, 3200);
+}
+
+function toggleTheme() {
+  const b = document.body;
+  const isDark = b.getAttribute('data-theme') === 'dark';
+  b.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isDark ? '☀️ تم' : '🌙 تم';
+  localStorage.setItem('optTheme', isDark ? 'light' : 'dark');
+}
+
+function getSymbols() {
+  return [...new Set(S.contracts.map(c => c.baseSymbol))].sort();
+}
+
+function updateContractSymFilter() {
+  const sel = document.getElementById('cSymF');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">همه نمادها</option>';
+  getSymbols().forEach(sym => {
+    const o = document.createElement('option');
+    o.value = sym; o.textContent = sym;
+    if (sym === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function updateResultSymFilter() {
+  const sel = document.getElementById('rSymF');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">همه</option>';
+  getSymbols().forEach(sym => {
+    const o = document.createElement('option');
+    o.value = sym; o.textContent = sym;
+    if (sym === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function updateSummary() {
+  const bull = S.strategies.filter(s => s.direction === 'bullish').length;
+  const bear = S.strategies.filter(s => s.direction === 'bearish').length;
+  const buy  = S.strategies.filter(s => s.side === 'buy').length;
+  const sell = S.strategies.filter(s => s.side === 'sell').length;
+  document.getElementById('sTotalStrats').textContent = fmt(S.strategies.length);
+  document.getElementById('sBCS').textContent  = fmt(buy);
+  document.getElementById('sBPS').textContent  = fmt(sell);
+  // dashboard summary bar (may not exist yet)
+  const db = document.getElementById('sBuyStrats');  if (db) db.textContent = fmt(buy);
+  const ds = document.getElementById('sSellStrats'); if (ds) ds.textContent = fmt(sell);
+  document.getElementById('sBestScore').textContent =
+    S.strategies.length ? S.strategies[0].score : '—';
+  document.getElementById('hdrMeta').textContent =
+    `${fmt(S.contracts.length)} قرارداد | ${fmt(S.strategies.length)} استراتژی | ${S.warnings.length} هشدار`;
+}
+
+function resetFilters() {
+  ['rTypeF','rClassF','rSymF'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  ['rMinProb','rMinLiq','rMinVol','rMinVal','rDteMin'].forEach(id => { const el=document.getElementById(id); if(el) el.value='0'; });
+  ['rMinRet'].forEach(id => { const el=document.getElementById(id); if(el) el.value='0'; });
+  const mr=document.getElementById('rMaxRisk'); if(mr) mr.value='';
+  const dm=document.getElementById('rDteMax'); if(dm) dm.value='9999';
+  S.advFilters = { minProb:0,minLiq:0,minReturn:0,maxLoss:null,minVolume:0,minValue:0,dteMin:0,dteMax:9999,watchlistOnly:false,strategyType:'',classification:'' };
+  S.resultSort = { key:'score', dir:-1 };
+  renderResults();
+}
+
+function refreshAll() {
+  renderContracts();
+  updateContractSymFilter();
+  updateResultSymFilter();
+  renderSymPrices();
+  updateSummary();
+  renderWarnings();
+  renderWatchlistChips();
+  if (S.strategies.length) { renderResults(); renderDashboard(); renderWatchlistResults(); }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  V3-A: DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function renderDashboard() {
+  const grid     = document.getElementById('dashGrid');
+  const topBody  = document.getElementById('dashTopBody');
+  if (!grid) return;
+
+  const all = applyPipeline(S.strategies);
+  if (!all.length) {
+    grid.innerHTML = '<div style="color:var(--t3);font-size:13px;padding:40px;grid-column:1/-1;text-align:center">برای مشاهده داشبورد ابتدا اسکن کامل را اجرا کنید</div>';
+    if (topBody) topBody.innerHTML = '<tr><td colspan="7" class="no-data">—</td></tr>';
+    return;
+  }
+
+  const best       = all[0];
+  const bestBull   = all.find(s => s.direction === 'bullish');
+  const bestBear   = all.find(s => s.direction === 'bearish');
+  const bestProb   = [...all].filter(s=>s.pop!=null).sort((a,b)=>b.pop-a.pop)[0];
+  const bestLiq    = [...all].sort((a,b)=>b.liquidityScore-a.liquidityScore)[0];
+  const bestRet    = [...all].sort((a,b)=>b.returnToExpiry-a.returnToExpiry)[0];
+  const bestBuy    = all.find(s => s.side === 'buy');
+  const bestSell   = all.find(s => s.side === 'sell');
+
+  const card = (lbl, strat, cls, icon) => {
+    if (!strat) return `<div class="dash-card soon"><div class="dash-card-lbl">${icon} ${lbl}</div><div class="dash-card-sym">داده کافی نیست</div></div>`;
+    return `<div class="dash-card ${cls}" onclick="showDetail('${strat.id}')">
+      <div class="dash-card-score">${strat.score}</div>
+      <div class="dash-card-lbl">${icon} ${lbl}</div>
+      <div class="dash-card-sym">${strat.symbol}</div>
+      <div class="dash-card-val">${STRAT_LABELS[strat.type]||strat.type} &nbsp;|&nbsp; بازده: ${fmt(strat.returnToExpiry,1)}٪</div>
+    </div>`;
+  };
+
+  grid.innerHTML =
+    card('بهترین فرصت کل بازار', best, 'neutral', '🏆') +
+    card('بهترین فرصت صعودی', bestBull, 'buy', '📈') +
+    card('بهترین فرصت نزولی', bestBear, 'sell', '📉') +
+    card('بالاترین احتمال', bestProb, 'neutral', '🎯') +
+    card('بالاترین نقدشوندگی', bestLiq, 'neutral', '💧') +
+    card('بالاترین بازده', bestRet, 'buy', '💰') +
+    card('بهترین فرصت خریدار', bestBuy, 'buy', '🛒') +
+    card('بهترین فرصت فروشنده', bestSell, 'sell', '🏦') +
+    `<div class="dash-card soon"><div class="dash-card-lbl">🔬 آربیتراژ</div><div class="dash-card-sym">به‌زودی در V3-D</div></div>` +
+    `<div class="dash-card soon"><div class="dash-card-lbl">📐 Mispricing</div><div class="dash-card-sym">به‌زودی در V3-D</div></div>`;
+
+  // Top 5 table
+  if (topBody) {
+    topBody.innerHTML = all.slice(0,5).map((s,i) => `<tr>
+      <td><span class="rank ${i===0?'r1':i===1?'r2':'r3'}">${i+1}</span></td>
+      <td><strong>${s.symbol}</strong></td>
+      <td><span style="font-size:10px">${STRAT_LABELS[s.type]||s.type}</span></td>
+      <td>${s.side==='buy'?'📈 خریدار':'📉 فروشنده'}</td>
+      <td class="${s.returnToExpiry>=0?'pos':'neg'}">${fmt(s.returnToExpiry,1)}٪</td>
+      <td>${s.pop!=null?s.pop+'٪':'—'}</td>
+      <td style="font-weight:700;color:var(--gold)">${s.score}</td>
+    </tr>`).join('');
+  }
+
+  updateSummary();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  V3-A: WATCHLIST
+// ═══════════════════════════════════════════════════════════
+function addWatchlist() {
+  const inp = document.getElementById('wlInput');
+  const sym = inp.value.trim();
+  if (!sym) return;
+  S.watchlist.add(sym);
+  inp.value = '';
+  saveWatchlist();
+  renderWatchlistChips();
+  renderWatchlistResults();
+  toast(`${sym} به نمادهای مدنظر اضافه شد`, 'ok');
+}
+
+function removeFromWatchlist(sym) {
+  S.watchlist.delete(sym);
+  saveWatchlist();
+  renderWatchlistChips();
+  renderWatchlistResults();
+}
+
+function clearWatchlist() {
+  S.watchlist.clear();
+  saveWatchlist();
+  renderWatchlistChips();
+  renderWatchlistResults();
+}
+
+function renderWatchlistChips() {
+  const el = document.getElementById('wlChips');
+  if (!el) return;
+  el.innerHTML = [...S.watchlist].map(sym =>
+    `<div class="wl-chip">${sym}<span class="del" onclick="removeFromWatchlist('${sym}')">✕</span></div>`
+  ).join('');
+}
+
+function renderWatchlistResults() {
+  const tbody = document.getElementById('wlResultBody');
+  if (!tbody) return;
+  if (!S.watchlist.size) {
+    tbody.innerHTML = '<tr><td colspan="7" class="no-data">نمادی در لیست مدنظر نیست</td></tr>'; return;
+  }
+  const list = applyPipeline(S.strategies).filter(s => S.watchlist.has(s.symbol));
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="no-data">استراتژی‌ای برای نمادهای مدنظر یافت نشد</td></tr>'; return;
+  }
+  tbody.innerHTML = list.slice(0,50).map(s => `<tr>
+    <td><strong>${s.symbol}</strong></td>
+    <td style="font-size:11px">${STRAT_LABELS[s.type]||s.type}</td>
+    <td>${s.side==='buy'?'📈':'📉'}</td>
+    <td class="${s.returnToExpiry>=0?'pos':'neg'}">${fmt(s.returnToExpiry,1)}٪</td>
+    <td>${s.pop!=null?s.pop+'٪':'—'}</td>
+    <td>${s.liquidityScore}</td>
+    <td style="font-weight:700;color:var(--gold)">${s.score}</td>
+  </tr>`).join('');
+}
+
+function saveWatchlist() {
+  try { localStorage.setItem('wl_v3', JSON.stringify([...S.watchlist])); } catch(e){}
+}
+
+function loadWatchlist() {
+  try { const d=localStorage.getItem('wl_v3'); if(d) S.watchlist=new Set(JSON.parse(d)); } catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════
+//  V3-A: RANKING ENGINE UI
+// ═══════════════════════════════════════════════════════════
+let _rankDebounce = null;
+// ── RANKING CATEGORY SWITCHER ─────────────────────────────
+const RANK_CAT_LABELS = { VERTICAL:'📊 وزن‌های Vertical Spread', CALENDAR:'📅 وزن‌های Calendar Spread', DIAGONAL:'↗ وزن‌های Diagonal Spread' };
+function setRankCat(cat) {
+  S.rankCat = cat;
+  document.querySelectorAll('[id^="rcat-btn-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('rcat-btn-' + cat);
+  if (btn) btn.classList.add('active');
+  const ttl = document.getElementById('rankCatTitle');
+  if (ttl) ttl.textContent = RANK_CAT_LABELS[cat] || cat;
+  syncRankSliders();
+}
+
+function onRankSlide(key, val) {
+  const cat = S.rankCat || 'VERTICAL';
+  S.rankWeights[cat][key] = parseInt(val);
+  document.getElementById('rv-' + key).textContent = val;
+  updateRankTotal();
+  clearTimeout(_rankDebounce);
+  _rankDebounce = setTimeout(() => {
+    recomputeScores();
+    S.strategies.sort((a,b) => b.score - a.score);
+    renderResults();
+    renderDashboard();
+  }, 150);
+}
+
+function updateRankTotal() {
+  const cat = S.rankCat || 'VERTICAL';
+  const total = Object.values(S.rankWeights[cat]).reduce((a,b) => a+b, 0);
+  const el = document.getElementById('rankTotal');
+  if (!el) return;
+  el.textContent = 'جمع: ' + total + ' ' + (total === 100 ? '✅' : total === 0 ? '✅' : '⚠️');
+  el.className = 'rank-total ' + (total === 100 || total === 0 ? 'ok' : 'err');
+}
+
+function normalizeWeights() {
+  const cat = S.rankCat || 'VERTICAL';
+  const W = S.rankWeights[cat];
+  const total = Object.values(W).reduce((a,b) => a+b, 0);
+  if (total === 0) return;
+  const keys = Object.keys(W);
+  let sum = 0;
+  keys.forEach((k, i) => {
+    const v = i < keys.length - 1 ? Math.round(W[k] / total * 100) : 0;
+    W[k] = v; sum += v;
+  });
+  W[keys[keys.length-1]] = 100 - sum + W[keys[keys.length-1]];
+  syncRankSliders();
+  recomputeScores();
+  S.strategies.sort((a,b) => b.score - a.score);
+  renderResults();
+}
+
+function saveWeights() {
+  try { localStorage.setItem('rw_v4', JSON.stringify(S.rankWeights)); } catch(e){}
+  toast('وزن‌های رتبه‌بندی ذخیره شد', 'ok');
+}
+
+function resetWeightsToZero() {
+  const cat = S.rankCat || 'VERTICAL';
+  const W = S.rankWeights[cat];
+  Object.keys(W).forEach(k => W[k] = 0);
+  syncRankSliders();
+  recomputeScores();
+  S.strategies.sort((a,b) => b.score - a.score);
+  renderResults();
+  toast('وزن‌های ' + cat + ' صفر شدند', 'inf');
+}
+
+// resetWeights alias برای سازگاری با کدهای قدیمی
+function resetWeights() { resetWeightsToZero(); }
+
+function syncRankSliders() {
+  const cat = S.rankCat || 'VERTICAL';
+  const W = S.rankWeights[cat];
+  Object.entries(W).forEach(([k, v]) => {
+    const sl = document.getElementById('rw-' + k); if (sl) sl.value = v;
+    const rv = document.getElementById('rv-' + k); if (rv) rv.textContent = v;
+  });
+  updateRankTotal();
+}
+
+function loadWeights() {
+  try {
+    const d = localStorage.getItem('rw_v4');
+    if (d) {
+      const saved = JSON.parse(d);
+      // ادغام با ساختار پیش‌فرض (اگه کلید جدیدی اضافه شده باشد)
+      ['VERTICAL','CALENDAR','DIAGONAL'].forEach(cat => {
+        if (saved[cat]) S.rankWeights[cat] = { ...S.rankWeights[cat], ...saved[cat] };
+      });
+    }
+  } catch(e){}
+}
+
+// ═══════════════════════════════════════════════════════════
+//  V3-A: MODE SWITCHER
+// ═══════════════════════════════════════════════════════════
+function setMode(mode) {
+  S.mode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById(`modeBtn-${mode}`);
+  if (btn) btn.classList.add('active');
+  renderResults();
+  renderDashboard();
+  renderWatchlistResults();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  V3-A: CONFIGURABLE STRIKE GAP
+// ═══════════════════════════════════════════════════════════
+function setStrikeGap(pct) {
+  if (isNaN(pct) || pct <= 0) return;
+  MAX_STRIKE_GAP_PCT = pct;
+  const lbl = document.getElementById('curGapLbl');
+  if (lbl) lbl.textContent = Math.round(pct * 100) + '٪';
+  const inp = document.getElementById('customGapInp');
+  if (inp) inp.value = '';
+  toast(`حداکثر فاصله استرایک: ${Math.round(pct * 100)}٪ — اسکن مجدد را اجرا کنید`, 'ok');
+}
+
+function clearStrikeGap() {
+  MAX_STRIKE_GAP_PCT = null;
+  const lbl = document.getElementById('curGapLbl');
+  if (lbl) lbl.textContent = 'بدون محدودیت';
+  const inp = document.getElementById('customGapInp');
+  if (inp) inp.value = '';
+  toast('فاصله استرایک بدون محدودیت — اسکن مجدد را اجرا کنید', 'inf');
+}
+
+function onCustomGapChange(val) {
+  const num = parseFloat(val);
+  if (!val || val.trim() === '' || isNaN(num) || num <= 0) {
+    clearStrikeGap();
+  } else {
+    setStrikeGap(num / 100);
+  }
+}
+
+// ── INIT ───────────────────────────────────────────────────
+(function init() {
+  const theme = localStorage.getItem('optTheme') ?? 'dark';
+  document.body.setAttribute('data-theme', theme);
+  document.getElementById('themeBtn').textContent = theme === 'dark' ? '🌙 تم' : '☀️ تم';
+
+  // V3-A: load persisted settings
+  loadWatchlist();
+  loadWeights();
+  S.rankCat = 'VERTICAL';
+  syncRankSliders();
+  renderWatchlistChips();
+
+  // Start on dashboard tab
+  goTab('dashboard');
+
+  // Keyboard: Esc closes modals
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape')
+      document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+  });
+})();
+</script>
+
+</body>
+</html>
